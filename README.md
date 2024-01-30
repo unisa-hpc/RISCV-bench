@@ -31,7 +31,7 @@ RISC-V Benchmark Suite, work in progress!
 
 - `-o <output_file>` 
     - Specifies the name of the output file.
-    - Replace `<output_file>` with your desired output file name (e.g., `main.exe`).
+    - Replace `output_file` with your desired output file name (e.g., `main.exe`).
 
 
 
@@ -42,14 +42,14 @@ RISC-V Benchmark Suite, work in progress!
 
 - Generates binary with info flag (-fopt-info-vec)
 ```
-$ gcc-8.4.0 -march="RISCV Architecture + Version" "C File".c -O3 -ftree-vectorize -fopt-info-vec -o "Execuation File".exe
+$ gcc-8.4.0 -march=<arch> <source.c> -O3 -ftree-vectorize -fopt-info-vec -o <output_file.exe>
 
 $ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -ftree-vectorize -fopt-info-vec -o main.exe
 ```
 
 - Generates assembly with info flag (-fopt-info-vec)
 ```
-$ gcc-8.4.0 -march="RISCV Architecture + Version" "C File".c -O3 -ftree-vectorize -fopt-info-vec -c -S -o "Execuation File".asm
+$ gcc-8.4.0 -march=<arch> <source.c> -O3 -ftree-vectorize -fopt-info-vec -c -S -o <output_file.asm>
 
 $ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -ftree-vectorize -fopt-info-vec -c -S -o main.exe
 ```
@@ -58,16 +58,16 @@ $ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -ftree-vectorize -fopt-info-vec -c 
 
 - Generates binary with info flag (-fopt-info-vec)
 ```
-$ gcc-8.4.0 -march="RISCV Architecture + Version" "C File".c -O3 -ftree-vectorize -fopt-info-vec -o "Execuation File".exe
+$ gcc-8.4.0 -march=<arch> <source.c> -O3 -ftree-vectorize -fopt-info-vec -o <output_file.exe>
 
 $ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -fno-tree-vectorize -fopt-info-vec -o main.exe
 ```
 
 - Generates assembly with info flag (-fopt-info-vec)
 ```
-$ gcc-8.4.0 -march="RISCV Architecture + Version" "C File".c -O3 -fno-tree-vectorize -fopt-info-vec -c -S -o "Execuation File".exe
+$ gcc-8.4.0 -march=<arch> <source.c> -O3 -fno-tree-vectorize -fopt-info-vec -c -S -o <output_file.asm>
 
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -fno-tree-vectorize -fopt-info-vec -c -S -o main.exe
+$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -fno-tree-vectorize -fopt-info-vec -c -S -o main.asm
 ```
 
 **Using Pragma openMP**
@@ -78,16 +78,16 @@ Using this pragma before loops in the code\
 
 - Generates binary
 ```
-$ gcc-8.4.0 -march="RISCV Architecture + Version" "C File".c -O2 -fopenmp -o "Execuation File".exe
+$ gcc-8.4.0 -march=<arch> "C File".c -O2 -fopenmp -o <output_file.exe>
 
 $ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O2 -fopenmp -o main.exe
 ```
 
 - Generates assembly
 ```
-$ gcc-8.4.0 -march="RISCV Architecture + Version" "C File".c -O2 -fopenmp -c -S -o "Execuation File".exe
+$ gcc-8.4.0 -march=<arch> "C File".c -O2 -fopenmp -c -S -o <output_file.asm>
 
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O2 -fopenmp -c -S -o main.exe
+$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O2 -fopenmp -c -S -o main.asm
 ```
 
 
