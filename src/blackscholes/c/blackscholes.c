@@ -4,7 +4,7 @@
 #include <string.h>
 
 // #include "../../common/riscv_util.h"
-#include "../../global/riscv_util.h"
+#include "../../../global/riscv_util.h"
 
 #include <time.h>
 #include <sys/time.h>
