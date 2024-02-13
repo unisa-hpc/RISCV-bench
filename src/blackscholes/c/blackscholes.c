@@ -1,26 +1,10 @@
-// Copyright (c) 2007 Intel Corp.
-
-// Black-Scholes
-// Analytical method for calculating European Options
-//
-// 
-// Reference Source: Options, Futures, and Other Derivatives, 3rd Edition, Prentice 
-// Hall, John C. Hull,
-
-/*************************************************************************
-* RISC-V Vectorized Version
-* Author: Cristóbal Ramírez Lazo
-* email: cristobal.ramirez@bsc.es
-* Barcelona Supercomputing Center (2020)
-*************************************************************************/
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
 
 // #include "../../common/riscv_util.h"
-#include "../../../global/riscv_util.h"
+#include "../../global/riscv_util.h"
 
 #include <time.h>
 #include <sys/time.h>
