@@ -2,61 +2,57 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include <iostream>
 
-#include "../../../global/riscv_util.h"
-
-// #include <time.h>
-#include <sys/time.h>
-
-#ifdef ENABLE_PARSEC_HOOKS
-#include <hooks.h>
+#ifdef RISCV_BENCH
+#include "riscv_util.h"
 #endif
 
-// Multi-threaded OpenMP header
+#include "timer.hpp"
+// #include <time.h>
+
 #ifdef ENABLE_OPENMP
 #include <omp.h>
 #endif
 
-
-//Precision to use for calculations
+// Precision to use for calculations
 #define fptype float
 
-#define NUM_RUNS  100
+#define NUM_RUNS 100
 
-typedef struct OptionData_ {
-        fptype s;          // spot price
-        fptype strike;     // strike price
-        fptype r;          // risk-free interest rate
-        fptype divq;       // dividend rate
-        fptype v;          // volatility
-        fptype t;          // time to maturity or option expiration in years
-                           //     (1yr = 1.0, 6mos = 0.5, 3mos = 0.25, ..., etc)
-        char OptionType;   // Option type.  "P"=PUT, "C"=CALL
-        fptype divs;       // dividend vals (not used in this test)
-        fptype DGrefval;   // DerivaGem Reference Value
+typedef struct OptionData_
+{
+  fptype s;        // spot price
+  fptype strike;   // strike price
+  fptype r;        // risk-free interest rate
+  fptype divq;     // dividend rate
+  fptype v;        // volatility
+  fptype t;        // time to maturity or option expiration in years
+                   //     (1yr = 1.0, 6mos = 0.5, 3mos = 0.25, ..., etc)
+  char OptionType; // Option type.  "P"=PUT, "C"=CALL
+  fptype divs;     // dividend vals (not used in this test)
+  fptype DGrefval; // DerivaGem Reference Value
 } OptionData;
 
-OptionData* data;
-fptype* prices;
+OptionData *data;
+fptype *prices;
 int numOptions;
 
-int    * otype;
-fptype * sptprice;
-fptype * strike;
-fptype * rate;
-fptype * volatility;
-fptype * otime;
+int *otype;
+fptype *sptprice;
+fptype *strike;
+fptype *rate;
+fptype *volatility;
+fptype *otime;
 int numError = 0;
 int nThreads;
-
 
 ////////////////////////////////////////////////////////////////////////////////
 // Cumulative Normal Distribution Function
 // See Hull, Section 11.8, P.243-244
 #define inv_sqrt_2xPI 0.39894228040143270286
 
-
-fptype CNDF ( fptype InputX )
+fptype CNDF(fptype InputX)
 {
   int sign;
 
@@ -71,10 +67,12 @@ fptype CNDF ( fptype InputX )
   fptype xLocal_2, xLocal_3;
 
   // Check for negative value of InputX
-  if (InputX < 0.0) {
+  if (InputX < 0.0)
+  {
     InputX = -InputX;
     sign = 1;
-  } else
+  }
+  else
     sign = 0;
 
   xInput = InputX;
@@ -102,12 +100,13 @@ fptype CNDF ( fptype InputX )
   xLocal_2 = xLocal_2 + xLocal_3;
 
   xLocal_1 = xLocal_2 + xLocal_1;
-  xLocal   = xLocal_1 * xNPrimeofX;
-  xLocal   = 1.0 - xLocal;
+  xLocal = xLocal_1 * xNPrimeofX;
+  xLocal = 1.0 - xLocal;
 
-  OutputX  = xLocal;
+  OutputX = xLocal;
 
-  if (sign) {
+  if (sign)
+  {
     OutputX = 1.0 - OutputX;
   }
 
@@ -115,9 +114,9 @@ fptype CNDF ( fptype InputX )
 }
 
 //////////////////////////////////////////////////////////////////////////////////////
-fptype BlkSchlsEqEuroNoDiv( fptype sptprice,
-                            fptype strike, fptype rate, fptype volatility,
-                            fptype time, int otype, float timet )
+fptype BlkSchlsEqEuroNoDiv(fptype sptprice,
+                           fptype strike, fptype rate, fptype volatility,
+                           fptype time, int otype, float timet)
 {
   fptype OptionPrice;
 
@@ -151,10 +150,9 @@ fptype BlkSchlsEqEuroNoDiv( fptype sptprice,
   xTime = time;
   xSqrtTime = sqrt(xTime);
 
-  logValues = log( sptprice / strike );
+  logValues = log(sptprice / strike);
 
   xLogTerm = logValues;
-
 
   xPowerTerm = xVolatility * xVolatility;
   xPowerTerm = xPowerTerm * 0.5;
@@ -165,18 +163,21 @@ fptype BlkSchlsEqEuroNoDiv( fptype sptprice,
 
   xDen = xVolatility * xSqrtTime;
   xD1 = xD1 / xDen;
-  xD2 = xD1 -  xDen;
+  xD2 = xD1 - xDen;
 
   d1 = xD1;
   d2 = xD2;
 
-  NofXd1 = CNDF( d1 );
-  NofXd2 = CNDF( d2 );
+  NofXd1 = CNDF(d1);
+  NofXd2 = CNDF(d2);
 
-  FutureValueX = strike * ( exp( -(rate)*(time) ) );
-  if (otype == 0) {
+  FutureValueX = strike * (exp(-(rate) * (time)));
+  if (otype == 0)
+  {
     OptionPrice = (sptprice * NofXd1) - (FutureValueX * NofXd2);
-  } else {
+  }
+  else
+  {
     NegNofXd1 = (1.0 - NofXd1);
     NegNofXd2 = (1.0 - NofXd2);
     OptionPrice = (FutureValueX * NegNofXd2) - (sptprice * NegNofXd1);
@@ -184,43 +185,42 @@ fptype BlkSchlsEqEuroNoDiv( fptype sptprice,
 
   return OptionPrice;
 }
-//////////////////////////////////////////////////////////////////////////////////////
 
-#ifdef WIN32
-DWORD WINAPI bs_thread(LPVOID tid_ptr){
-#else
-int bs_thread(void *tid_ptr) {
-#endif
+int bs_thread(void *tid_ptr)
+{
+  int i, j;
+  fptype price;
+  fptype priceDelta;
+  int tid = *(int *)tid_ptr;
+  int start = tid * (numOptions / nThreads);
+  int end = start + (numOptions / nThreads);
 
-      int i, j;
-      fptype price;
-      fptype priceDelta;
-      int tid = *(int *)tid_ptr;
-      int start = tid * (numOptions / nThreads);
-      int end = start + (numOptions / nThreads);
-
-for (j=0; j<NUM_RUNS; j++) {
+  for (j = 0; j < NUM_RUNS; j++)
+  {
 #ifdef ENABLE_OPENMP
 #pragma omp parallel for private(i, price, priceDelta)
-        for (i=0; i<numOptions; i++) {
-#else  //ENABLE_OPENMP
-    for (i=start; i<end; i++) {
-#endif //ENABLE_OPENMP
-            /* Calling main function to calculate option value based on
-             * Black & Scholes's equation.
-             */
-            price = BlkSchlsEqEuroNoDiv( sptprice[i], strike[i],
-                                         rate[i], volatility[i], otime[i],
-                                         otype[i], 0);
-            prices[i] = price;
+    for (i = 0; i < numOptions; i++)
+    {
+#else  // ENABLE_OPENMP
+    for (i = start; i < end; i++)
+    {
+#endif // ENABLE_OPENMP
+      /* Calling main function to calculate option value based on
+       * Black & Scholes's equation.
+       */
+      price = BlkSchlsEqEuroNoDiv(sptprice[i], strike[i],
+                                  rate[i], volatility[i], otime[i],
+                                  otype[i], 0);
+      prices[i] = price;
 
 #ifdef ERR_CHK
-            priceDelta = data[i].DGrefval - price;
-            if( fabs(priceDelta) >= 1e-4 ){
+      priceDelta = data[i].DGrefval - price;
+      if (fabs(priceDelta) >= 1e-4)
+      {
         printf("Error on %d. Computed=%.5f, Ref=%.5f, Delta=%.5f\n",
-         i, price, data[i].DGrefval, priceDelta);
-        numError ++;
-            }
+               i, price, data[i].DGrefval, priceDelta);
+        numError++;
+      }
 #endif
     }
   }
@@ -228,209 +228,191 @@ for (j=0; j<NUM_RUNS; j++) {
   return 0;
 }
 
-int main (int argc, char **argv)
+int main(int argc, char **argv)
 {
-    FILE *file;
-    int i;
-    int loopnum;
-    fptype * buffer;
-    int * buffer2;
-    int rv;
-    struct timeval tv1_0, tv2_0;
-    struct timezone tz_0;
-    double elapsed0=0.0;
-    gettimeofday(&tv1_0, &tz_0);
+  FILE *file;
+  int i;
+  int loopnum;
+  fptype *buffer;
+  int *buffer2;
+  int rv;
+  time_point start, end;
 
+  start = get_time();
 
-#ifdef PARSEC_VERSION
-#define __PARSEC_STRING(x) #x
-#define __PARSEC_XSTRING(x) __PARSEC_STRING(x)
-        printf("PARSEC Benchmark Suite Version "__PARSEC_XSTRING(PARSEC_VERSION)"\n");
-  fflush(NULL);
-#else
-        printf("PARSEC Benchmark Suite\n");
-  fflush(NULL);
-#endif //PARSEC_VERSION
-#ifdef ENABLE_PARSEC_HOOKS
-   __parsec_bench_begin(__parsec_blackscholes);
+  if (argc != 4)
+  {
+    printf("Usage:\n\t%s <nthreads> <inputFile> <outputFile>\n", argv[0]);
+    exit(1);
+  }
+  nThreads = atoi(argv[1]);
+  char *inputFile = argv[2];
+  char *outputFile = argv[3];
+
+  // Read input data from file
+  file = fopen(inputFile, "r");
+  if (file == NULL)
+  {
+    printf("ERROR: Unable to open file `%s'.\n", inputFile);
+    exit(1);
+  }
+  rv = fscanf(file, "%i", &numOptions);
+  if (rv != 1)
+  {
+    printf("ERROR: Unable to read from file `%s'.\n", inputFile);
+    fclose(file);
+    exit(1);
+  }
+
+#if !defined(ENABLE_THREADS) && !defined(ENABLE_OPENMP) && !defined(ENABLE_TBB)
+  if (nThreads != 1)
+  {
+    printf("Error: <nthreads> must be 1 (serial version)\n");
+    exit(1);
+  }
 #endif
 
-
-   if (argc != 4)
-        {
-                printf("Usage:\n\t%s <nthreads> <inputFile> <outputFile>\n", argv[0]);
-                exit(1);
-        }
-    nThreads = atoi(argv[1]);
-    char *inputFile = argv[2];
-    char *outputFile = argv[3];
-
-    //Read input data from file
-    file = fopen(inputFile, "r");
-    if(file == NULL) {
-      printf("ERROR: Unable to open file `%s'.\n", inputFile);
-      exit(1);
-    }
-    rv = fscanf(file, "%i", &numOptions);
-    if(rv != 1) {
+  // data = (OptionData*)malloc(numOptions*sizeof(OptionData));
+  data = new OptionData[numOptions];
+  // prices = (fptype*)malloc(numOptions*sizeof(fptype));
+  prices = new fptype[numOptions];
+  for (loopnum = 0; loopnum < numOptions; ++loopnum)
+  {
+    rv = fscanf(file, "%f %f %f %f %f %f %c %f %f", &data[loopnum].s, &data[loopnum].strike, &data[loopnum].r, &data[loopnum].divq, &data[loopnum].v, &data[loopnum].t, &data[loopnum].OptionType, &data[loopnum].divs, &data[loopnum].DGrefval);
+    if (rv != 9)
+    {
       printf("ERROR: Unable to read from file `%s'.\n", inputFile);
       fclose(file);
       exit(1);
     }
+  }
 
-#if !defined(ENABLE_THREADS) && !defined(ENABLE_OPENMP) && !defined(ENABLE_TBB)
-    if(nThreads != 1) {
-        printf("Error: <nthreads> must be 1 (serial version)\n");
-        exit(1);
-    }
-#endif
-
-    // data = (OptionData*)malloc(numOptions*sizeof(OptionData));
-    data = new OptionData[numOptions];
-    // prices = (fptype*)malloc(numOptions*sizeof(fptype));
-    prices = new fptype[numOptions];
-    for ( loopnum = 0; loopnum < numOptions; ++ loopnum )
-    {
-        rv = fscanf(file, "%f %f %f %f %f %f %c %f %f", &data[loopnum].s, &data[loopnum].strike, &data[loopnum].r, &data[loopnum].divq, &data[loopnum].v, &data[loopnum].t, &data[loopnum].OptionType, &data[loopnum].divs, &data[loopnum].DGrefval);
-        if(rv != 9) {
-          printf("ERROR: Unable to read from file `%s'.\n", inputFile);
-          fclose(file);
-          exit(1);
-        }
-    }
-
-    rv = fclose(file);
-    if(rv != 0) {
-      printf("ERROR: Unable to close file `%s'.\n", inputFile);
-      exit(1);
-    }
+  rv = fclose(file);
+  if (rv != 0)
+  {
+    printf("ERROR: Unable to close file `%s'.\n", inputFile);
+    exit(1);
+  }
 
 #ifdef ENABLE_THREADS
-    MAIN_INITENV(,8000000,nThreads);
+  MAIN_INITENV(, 8000000, nThreads);
 #endif
-    printf("Num of Options: %d\n", numOptions);
-    printf("Num of Runs: %d\n", NUM_RUNS);
+  printf("Num of Options: %d\n", numOptions);
+  printf("Num of Runs: %d\n", NUM_RUNS);
 
 #define PAD 256
 #define LINESIZE 64
 
-    // buffer = (fptype *) malloc(5 * numOptions * sizeof(fptype) + PAD);
-    buffer = new fptype[5 * numOptions * sizeof(fptype) + PAD];
-    sptprice = (fptype *) (((unsigned long long)buffer + PAD) & ~(LINESIZE - 1));
-    strike = sptprice + numOptions;
-    rate = strike + numOptions;
-    volatility = rate + numOptions;
-    otime = volatility + numOptions;
+  // buffer = (fptype *) malloc(5 * numOptions * sizeof(fptype) + PAD);
+  buffer = new fptype[5 * numOptions * sizeof(fptype) + PAD];
+  sptprice = (fptype *)(((unsigned long long)buffer + PAD) & ~(LINESIZE - 1));
+  strike = sptprice + numOptions;
+  rate = strike + numOptions;
+  volatility = rate + numOptions;
+  otime = volatility + numOptions;
 
-    // buffer2 = (int *) malloc(numOptions * sizeof(fptype) + PAD);
-    buffer2 = new int[numOptions * sizeof(fptype) + PAD];
-    otype = (int *) (((unsigned long long)buffer2 + PAD) & ~(LINESIZE - 1));
+  // buffer2 = (int *) malloc(numOptions * sizeof(fptype) + PAD);
+  buffer2 = new int[numOptions * sizeof(fptype) + PAD];
+  otype = (int *)(((unsigned long long)buffer2 + PAD) & ~(LINESIZE - 1));
 
-    for (i=0; i<numOptions; i++) {
-        otype[i]      = (data[i].OptionType == 'P') ? 1 : 0;
-        sptprice[i]   = data[i].s;
-        strike[i]     = data[i].strike;
-        rate[i]       = data[i].r;
-        volatility[i] = data[i].v;
-        otime[i]      = data[i].t;
-    }
+  for (i = 0; i < numOptions; i++)
+  {
+    otype[i] = (data[i].OptionType == 'P') ? 1 : 0;
+    sptprice[i] = data[i].s;
+    strike[i] = data[i].strike;
+    rate[i] = data[i].r;
+    volatility[i] = data[i].v;
+    otime[i] = data[i].t;
+  }
 
-    printf("Size of data: %lu\n", numOptions * (sizeof(OptionData) + sizeof(int)));
+  printf("Size of data: %lu\n", numOptions * (sizeof(OptionData) + sizeof(int)));
 
-    gettimeofday(&tv2_0, &tz_0);
-    elapsed0 = (double) (tv2_0.tv_sec-tv1_0.tv_sec) + (double) (tv2_0.tv_usec-tv1_0.tv_usec) * 1.e-6; 
-    printf("\n\nBlackScholes Initialization took %8.8lf secs   \n", elapsed0 );
+  end = get_time();
+  float init_time = elapsed_time(start, end);
 
+  // printf("\n\nBlackScholes Initialization took %8.8lf secs   \n", elapsed0);
 
-    struct timeval tv1, tv2;
-    struct timezone tz;
-    double elapsed1=0.0;
-    gettimeofday(&tv1, &tz);
-
-    // Start instruction and cycles count of the region of interest
-    unsigned long cycles1, cycles2, instr2, instr1;
-    instr1 = get_inst_count();
-    cycles1 = get_cycles_count();
-
-#ifdef ENABLE_PARSEC_HOOKS
-    __parsec_roi_begin();
+  start = get_time();
+  // Start instruction and cycles count of the region of interest
+  unsigned long cycles1, cycles2, instr2, instr1;
+#ifdef RISCV_BENCH
+  instr1 = get_inst_count();
+  cycles1 = get_cycles_count();
 #endif
 
 #ifdef ENABLE_OPENMP
-    {
-        int tid=0;
-        omp_set_num_threads(nThreads);
-        bs_thread(&tid);
-    }
-#else //ENABLE_OPENMP
-#ifdef ENABLE_TBB
-    tbb::task_scheduler_init init(nThreads);
-
-    int tid=0;
+  {
+    int tid = 0;
+    omp_set_num_threads(nThreads);
     bs_thread(&tid);
-#else //ENABLE_TBB
-    //serial version
-    int tid=0;
-    bs_thread(&tid);
-#endif //ENABLE_TBB
-#endif //ENABLE_OPENMP
+  }
+#else  // ENABLE_OPENMP
+  // serial version
+  int tid = 0;
+  bs_thread(&tid);
+#endif // ENABLE_OPENMP
 
-
-#ifdef ENABLE_PARSEC_HOOKS
-    __parsec_roi_end();
+#ifdef RISCV_BENCH
+  //  End instruction and cycles count of the region of interest
+  instr2 = get_inst_count();
+  cycles2 = get_cycles_count();
 #endif
 
-//#ifdef USE_RISCV_VECTOR
-    // End instruction and cycles count of the region of interest
-    instr2 = get_inst_count();
-    cycles2 = get_cycles_count();
-    // Instruction and cycles count of the region of interest
-    printf("-CSR   NUMBER OF EXEC CYCLES :%lu\n", cycles2 - cycles1);
-    printf("-CSR   NUMBER OF INSTRUCTIONS EXECUTED :%lu\n", instr2 - instr1);
+#ifdef RISCV_BENCH
+  // Instruction and cycles count of the region of interest
+  printf("NUMBER OF EXEC CYCLES :%lu\n", cycles2 - cycles1);
+  printf("NUMBER OF INSTRUCTIONS EXECUTED :%lu\n", instr2 - instr1);
+#endif
+  end = get_time();
+  float ref_time = elapsed_time(start, end);
 
-    gettimeofday(&tv2, &tz);
-    elapsed1 = (double) (tv2.tv_sec-tv1.tv_sec) + (double) (tv2.tv_usec-tv1.tv_usec) * 1.e-6; 
-    printf("\n\nBlackScholes Kernel took %8.8lf secs   \n", elapsed1 );
-//#endif
-    
-    //Write prices to output file
-    file = fopen(outputFile, "w");
-    if(file == NULL) {
-      printf("ERROR: Unable to open file `%s'.\n", outputFile);
-      exit(1);
-    }
-    rv = fprintf(file, "%i\n", numOptions);
-    if(rv < 0) {
+  std::cout << "init_time [µ]: " << init_time << std::endl;
+  std::cout << "ref_time [µ]: " << ref_time << std::endl;
+  std::cout << "total_time [µ]: " << init_time + ref_time << std::endl;
+  // #endif
+
+  // Write prices to output file
+  file = fopen(outputFile, "w");
+  if (file == NULL)
+  {
+    printf("ERROR: Unable to open file `%s'.\n", outputFile);
+    exit(1);
+  }
+  rv = fprintf(file, "%i\n", numOptions);
+  if (rv < 0)
+  {
+    printf("ERROR: Unable to write to file `%s'.\n", outputFile);
+    fclose(file);
+    exit(1);
+  }
+  for (i = 0; i < numOptions; i++)
+  {
+    rv = fprintf(file, "%.18f\n", prices[i]);
+    if (rv < 0)
+    {
       printf("ERROR: Unable to write to file `%s'.\n", outputFile);
       fclose(file);
       exit(1);
     }
-    for(i=0; i<numOptions; i++) {
-      rv = fprintf(file, "%.18f\n", prices[i]);
-      if(rv < 0) {
-        printf("ERROR: Unable to write to file `%s'.\n", outputFile);
-        fclose(file);
-        exit(1);
-      }
-    }
-    rv = fclose(file);
-    if(rv != 0) {
-      printf("ERROR: Unable to close file `%s'.\n", outputFile);
-      exit(1);
-    }
+  }
+  rv = fclose(file);
+  if (rv != 0)
+  {
+    printf("ERROR: Unable to close file `%s'.\n", outputFile);
+    exit(1);
+  }
 
 #ifdef ERR_CHK
-    printf("Num Errors: %d\n", numError);
+  printf("Num Errors: %d\n", numError);
 #endif
-    // free(data);
-    delete data;
-    delete prices;
-    // free(prices);
+  // free(data);
+  delete data;
+  delete prices;
+  // free(prices);
 
 #ifdef ENABLE_PARSEC_HOOKS
-    __parsec_bench_end();
+  __parsec_bench_end();
 #endif
 
-    return 0;
+  return 0;
 }
-
