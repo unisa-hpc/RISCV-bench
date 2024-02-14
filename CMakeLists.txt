@@ -1,0 +1,55 @@
+cmake_minimum_required(VERSION 3.5)
+project(riscv-bench)
+
+# set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake)
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "CMake Build Type" FORCE)
+endif()
+
+if(CMAKE_GENERATOR STREQUAL "Ninja")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fdiagnostics-color=always")
+endif()
+
+include_directories(${CMAKE_SOURCE_DIR}/global)
+
+# option(ENABLED_TIME_EVENT_PROFILING "Enable time profiling with sycl event" OFF)
+option(RISCV_BENCH "Enable riscv" OFF)
+
+# TODO: add two flow for the different compilers (clang/gcc) to specify the correct flags for vectorization
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+
+set(benchmarks
+    src/axpy/cpp/axpy.cpp
+
+    src/blackscholes/cpp/blackscholes.cpp
+
+    # src/jacobi-2d/cpp/jacobi-2d.cpp
+    # src/particlefilter/cpp/particlefilter.cpp
+
+    # src/pathfinder/cpp/pathfinder.cpp
+
+    # src/streamcluster/cpp/streamcluster.cpp
+    # src/swaptions/cpp/HJM_Securities.cpp
+)
+
+# Setting variables
+foreach(benchmark IN LISTS benchmarks)
+    get_filename_component(target ${benchmark} NAME_WE)
+
+    add_executable(${target} ${benchmark})
+
+    if(RISCV_BENCH)
+        target_compile_definitions(${target} PRIVATE RISCV_BENCH)
+    endif()
+
+    install(TARGETS ${target} RUNTIME DESTINATION bin/benchmarks/)
+    get_filename_component(dir ${benchmark} DIRECTORY)
+    set_property(TARGET ${target} PROPERTY FOLDER ${dir})
+endforeach(benchmark)
+
+# The "compiletime" target should only be used in the context of the compile time evaluation script
+# set_target_properties(compiletime PROPERTIES EXCLUDE_FROM_ALL 1)
+
+# install(PROGRAMS bin/run-suite DESTINATION bin/)
