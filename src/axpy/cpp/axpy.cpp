@@ -1,115 +1,75 @@
-/*************************************************************************
-* Axpy Kernel
-* Author:
-*************************************************************************/
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <math.h>
-#include <assert.h>
-#include "utils.h" 
-#define T float
-#include "../../../global/riscv_util.h"
-/*************************************************************************
-*GET_TIME
-*returns a long float representing the time
-*************************************************************************/
-
-#include <time.h>
-#include <sys/time.h>
-
-long long get_time() {
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    return (tv.tv_sec * 1000000) + tv.tv_usec;
-}
-// Returns the number of seconds elapsed between the two specified times
-float elapsed_time(long long start_time, long long end_time) {
-        return (float) (end_time - start_time) / (1000 * 1000);
-}
-/*************************************************************************/
-
+#include <iostream>
+#include <vector>
+#include <cassert>
+#include <cmath>
+#include "utils.h"
+#ifdef RISCV_BENCH
+#include "riscv_util.h"
+#endif
+#include "timer.hpp"
 
 // Ref version
-void axpy_ref(float a, float *dx, float *dy, int n) {
-
-   int i;
-   //pragma omp simd aligned(dx,dy:32)
-   for (i=0; i<n; i++) {
-      dy[i] += a*dx[i];
-   }
+void axpy_ref(float a, std::vector<float> &dx, std::vector<float> &dy)
+{
+    assert(dx.size() == dy.size());
+    // pragma omp simd
+    for (size_t i = 0; i < dx.size(); i++)
+    {
+        dy[i] += a * dx[i];
+    }
 }
 
-
-
-void init_vector(float *pv, long n, float value)
+void init_vector(std::vector<float> &pv, float value)
 {
-   for (int i=0; i<n; i++) pv[i]= value;
+    std::fill(pv.begin(), pv.end(), value);
 }
 
 int main(int argc, char *argv[])
 {
-    long long start,end;
-    start = get_time();
-
-    float a=1;
-    long n;
-
+    float a = 1;
+    size_t n;
     if (argc == 2)
-    n = 1024*atol(argv[1]); // input argument: vector size in Ks
+        n = 1024 * std::atol(argv[1]); // input argument: vector size in Ks
     else
-        n = (30*1024);
+        n = (30 * 1024);
 
+    std::vector<float> dx(n, 0);
+    std::vector<float> dy(n, 0);
+    std::vector<float> dy_ref(n, 0);
 
-    /* Allocate the source and result vectors */
-    // float *dx     = (float*)malloc(n*sizeof(float));
-    // float *dy     = (float*)malloc(n*sizeof(float));
-    //  float *dy_ref = (float*)malloc(n*sizeof(float));
+    auto start = get_time();
 
-    float *dx = new float[n];
-    float *dy = new float[n];
-    float *dy_ref = new float[n];
+    init_vector(dx, 1);
+    init_vector(dy, 2);
 
-    
-  
+    auto end = get_time();
+    // init vec time
+    float init_vec_time = elapsed_time(start, end);
 
-
-    
-
-    init_vector(dx, n, 1);
-    init_vector(dy, n, 2);
-    
-    end = get_time();
-    printf("init_vector time: %f\n", elapsed_time(start, end));
-
-    printf ("doing reference axpy , vector size %ld\n",n);
-    start = get_time();
-
-    // Start instruction and cycles count of the region of floaterest
+    // Start instruction and cycles count of the region of interest
     unsigned long cycles1, cycles2, instr2, instr1;
+    start = get_time();
+#ifdef RISCV_BENCH
     instr1 = get_inst_count();
     cycles1 = get_cycles_count();
-
-    axpy_ref(a, dx, dy, n); 
-
-    // End instruction and cycles count of the region of floaterest
+#endif
+    axpy_ref(a, dx, dy);
+#ifdef RISCV_BENCH
+    // End instruction and cycles count of the region of interest
     instr2 = get_inst_count();
     cycles2 = get_cycles_count();
-    // Instruction and cycles count of the region of floaterest
-    printf("-CSR   NUMBER OF EXEC CYCLES :%lu\n", cycles2 - cycles1);
-    printf("-CSR   NUMBER OF INSTRUCTIONS EXECUTED :%lu\n", instr2 - instr1);
-
+#endif
+    // Instruction and cycles count of the region of interest
     end = get_time();
-    printf("axpy_reference time: %f\n", elapsed_time(start, end));
 
-
-    // free(dx); 
-    // free(dy); 
-    // free(dy_ref);
-
-    delete [] dx;
-    delete [] dy;
-    delete [] dy_ref;
+    float ref_time = elapsed_time(start, end);
+#ifdef RISCV_BENCH
+    std::cout << "NUMBER OF EXEC CYCLES :" << cycles2 - cycles1 << std::endl;
+    std::cout << "NUMBER OF INSTRUCTIONS EXECUTED :" << instr2 - instr1 << std::endl;
+#endif
+    std::cout << "init_time [µ]: " << init_vec_time << std::endl;
+    std::cout << "ref_time [µ]: " << ref_time << std::endl;
+    std::cout << "total_time [µ]: " << init_vec_time + ref_time << std::endl;
 
     return 0;
 }
