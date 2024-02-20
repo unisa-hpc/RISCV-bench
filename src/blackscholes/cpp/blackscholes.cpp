@@ -20,6 +20,13 @@
 
 #define NUM_RUNS 100
 
+#if AX_EXP == 1
+#include <fastexp.h>
+#define EXP(x) fastexp::exp<fptype>(x)
+#else
+#define EXP(x) std::exp(x)
+#endif
+
 typedef struct OptionData_
 {
   fptype s;        // spot price
@@ -50,7 +57,7 @@ int nThreads;
 ////////////////////////////////////////////////////////////////////////////////
 // Cumulative Normal Distribution Function
 // See Hull, Section 11.8, P.243-244
-#define inv_sqrt_2xPI 0.39894228040143270286
+#define inv_sqrt_2xPI 0.39894228040143270286f
 
 fptype CNDF(fptype InputX)
 {
@@ -78,7 +85,7 @@ fptype CNDF(fptype InputX)
   xInput = InputX;
 
   // Compute NPrimeX term common to both four & six decimal accuracy calcs
-  expValues = exp(-0.5f * InputX * InputX);
+  expValues = EXP(-0.5f * InputX * InputX);
   xNPrimeofX = expValues;
   xNPrimeofX = xNPrimeofX * inv_sqrt_2xPI;
 
@@ -171,22 +178,22 @@ fptype BlkSchlsEqEuroNoDiv(fptype sptprice,
   NofXd1 = CNDF(d1);
   NofXd2 = CNDF(d2);
 
-  FutureValueX = strike * (exp(-(rate) * (time)));
+  FutureValueX = strike * (EXP(-(rate) * (time)));
   if (otype == 0)
   {
     OptionPrice = (sptprice * NofXd1) - (FutureValueX * NofXd2);
   }
   else
   {
-    NegNofXd1 = (1.0 - NofXd1);
-    NegNofXd2 = (1.0 - NofXd2);
+    NegNofXd1 = (1.0f - NofXd1);
+    NegNofXd2 = (1.0f - NofXd2);
     OptionPrice = (FutureValueX * NegNofXd2) - (sptprice * NegNofXd1);
   }
 
   return OptionPrice;
 }
 
-int bs_thread(void *tid_ptr)
+__always_inline int bs_thread(void *__restrict__ tid_ptr)
 {
   int i, j;
   fptype price;
@@ -208,10 +215,10 @@ int bs_thread(void *tid_ptr)
       /* Calling main function to calculate option value based on
        * Black & Scholes's equation.
        */
-      price = BlkSchlsEqEuroNoDiv(sptprice[i], strike[i],
+      prices[i] = BlkSchlsEqEuroNoDiv(sptprice[i], strike[i],
                                   rate[i], volatility[i], otime[i],
                                   otype[i], 0);
-      prices[i] = price;
+      
 
 #ifdef ERR_CHK
       priceDelta = data[i].DGrefval - price;
