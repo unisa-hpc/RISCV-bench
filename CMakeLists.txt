@@ -25,8 +25,8 @@ set(benchmarks
 
     src/blackscholes/cpp/blackscholes.cpp
 
-    # src/jacobi-2d/cpp/jacobi-2d.cpp
-    # src/particlefilter/cpp/particlefilter.cpp
+    src/jacobi-2d/cpp/jacobi-2d.cpp
+    src/particlefilter/cpp/particlefilter.cpp
 
     # src/pathfinder/cpp/pathfinder.cpp
 
