@@ -1,0 +1,3 @@
+[submodule "fastexp"]
+	path = fastexp
+	url = https://github.com/simonpf/fastexp.git
