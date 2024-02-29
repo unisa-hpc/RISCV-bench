@@ -20,6 +20,8 @@ option(RISCV_BENCH "Enable riscv" OFF)
 # TODO: add two flow for the different compilers (clang/gcc) to specify the correct flags for vectorization
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
+
+
 set(benchmarks
     src/axpy/cpp/axpy.cpp
 
@@ -29,7 +31,7 @@ set(benchmarks
     src/particlefilter/cpp/particlefilter.cpp
 
     src/pathfinder/cpp/pathfinder.cpp
-
+    src/canneal/cpp/canneal.cpp
     # src/streamcluster/cpp/streamcluster.cpp
     # src/swaptions/cpp/HJM_Securities.cpp
 )
@@ -37,8 +39,13 @@ set(benchmarks
 # Setting variables
 foreach(benchmark IN LISTS benchmarks)
     get_filename_component(target ${benchmark} NAME_WE)
+    get_filename_component(FILE_DIR ${benchmark} DIRECTORY)
 
-    add_executable(${target} ${benchmark})
+    # Add all .cpp files in the cpp directory to a variable
+    file(GLOB SOURCES ${FILE_DIR}/*.cpp)
+    # Add all .hpp files in the cpp directory to a variable
+    file(GLOB HEADERS  ${FILE_DIR}/*.h)
+    add_executable(${target} ${SOURCES} ${HEADERS})
 
     if(RISCV_BENCH)
         target_compile_definitions(${target} PRIVATE RISCV_BENCH)

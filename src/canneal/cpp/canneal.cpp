@@ -49,14 +49,11 @@
 #endif
 
 
-#ifdef ENABLE_PARSEC_HOOKS
-#include <hooks.h>
-#endif
-
 #include "annealer_types.h"
 #include "annealer_thread.h"
 #include "netlist.h"
 #include "rng.h"
+#include "timer.hpp"
 
 using namespace std;
 
@@ -64,23 +61,10 @@ void* entry_pt(void*);
 
 int main (int argc, char * const argv[]) {
 
-//#ifdef USE_RISCV_VECTOR
     struct timeval tv1, tv2;
     struct timezone tz;
     double elapsed1=0.0;
-    gettimeofday(&tv1, &tz);
-//#endif
-
-#ifdef PARSEC_VERSION
-#define __PARSEC_STRING(x) #x
-#define __PARSEC_XSTRING(x) __PARSEC_STRING(x)
-        cout << "PARSEC Benchmark Suite Version "__PARSEC_XSTRING(PARSEC_VERSION) << endl << flush;
-#else
-        cout << "PARSEC Benchmark Suite" << endl << flush;
-#endif //PARSEC_VERSION
-#ifdef ENABLE_PARSEC_HOOKS
-	__parsec_bench_begin(__parsec_canneal);
-#endif
+    auto start_init = get_time();
 
 	srandom(3);
 
@@ -89,15 +73,10 @@ int main (int argc, char * const argv[]) {
 		exit(1);
 	}	
 	
-	//argument 1 is numthreads
+	//argument 1 is numthreads: use one for the serial version 
 	int num_threads = atoi(argv[1]);
 	cout << "Threadcount: " << num_threads << endl;
-#ifndef ENABLE_THREADS
-	if (num_threads != 1){
-		cout << "NTHREADS must be 1 (serial version)" <<endl;
-		exit(1);
-	}
-#endif
+
 		
 	//argument 2 is the num moves / temp
 	int swaps_per_temp = atoi(argv[2]);
@@ -125,55 +104,26 @@ int main (int argc, char * const argv[]) {
 
 	annealer_thread a_thread(&my_netlist,num_threads,swaps_per_temp,start_temp,number_temp_steps);
 	
-	//#ifdef USE_RISCV_VECTOR
-    gettimeofday(&tv2, &tz);
-    elapsed1 = (double) (tv2.tv_sec-tv1.tv_sec) + (double) (tv2.tv_usec-tv1.tv_usec) * 1.e-6; 
-    printf("\n\nInitialization took %8.8lf secs   \n", elapsed1 );
-//#endif
+    auto end_init = get_time();
+	float init_time = elapsed_time(start_init, end_init);
+    std::cout << "init_time [µ]: " << init_time << std::endl;
+
+    
 
 
-#ifdef ENABLE_PARSEC_HOOKS
-	__parsec_roi_begin();
-#endif
+	auto start = get_time();
 
-
-//#ifdef USE_RISCV_VECTOR
-    struct timeval tv3, tv4;
-    double elapsed2=0.0;
-    gettimeofday(&tv3, &tz);
-//#endif
-
-
-// #ifdef ENABLE_THREADS
-// 	std::vector<pthread_t> threads(num_threads);
-// 	void* thread_in = static_cast<void*>(&a_thread);
-// 	for(int i=0; i<num_threads; i++){
-// 		pthread_create(&threads[i], NULL, entry_pt,thread_in);
-// 	}
-// 	for (int i=0; i<num_threads; i++){
-// 		pthread_join(threads[i], NULL);
-// 	}
-// #else
 	a_thread.Run();
-// #endif
 
+	auto end = get_time();
 
-//#ifdef USE_RISCV_VECTOR
-    gettimeofday(&tv4, &tz);
-    elapsed2 = (double) (tv4.tv_sec-tv3.tv_sec) + (double) (tv4.tv_usec-tv3.tv_usec) * 1.e-6; 
-    printf("\n\nthread.Run() %8.8lf secs   \n", elapsed2 );
-//#endif
+	float run_time = elapsed_time(start,end);
+    std::cout << "ref_time [µ]: " << run_time << std::endl;
+    std::cout << "total_time [µ]: " << init_time + run_time << std::endl;
 
-
-#ifdef ENABLE_PARSEC_HOOKS
-	__parsec_roi_end();
-#endif
 	
 	cout << "Final routing is: " << my_netlist.total_routing_cost() << endl;
 
-#ifdef ENABLE_PARSEC_HOOKS
-	__parsec_bench_end();
-#endif
 
 	return 0;
 }
