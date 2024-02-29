@@ -17,7 +17,7 @@
 #include <math.h>
 #include <iostream>
 #include "timer.hpp"
-#if AX_EXP == 1
+#ifdef AX_EXP
 #include <fastexp.h>
 #define EXP(x) fastexp::exp<float>(x)
 #else

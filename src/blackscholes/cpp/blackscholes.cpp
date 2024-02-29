@@ -9,7 +9,6 @@
 #endif
 
 #include "timer.hpp"
-// #include <time.h>
 
 #ifdef ENABLE_OPENMP
 #include <omp.h>
@@ -20,7 +19,7 @@
 
 #define NUM_RUNS 100
 
-#if AX_EXP == 1
+#ifdef AX_EXP 
 #include <fastexp.h>
 #define EXP(x) fastexp::exp<fptype>(x)
 #else
