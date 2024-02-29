@@ -33,7 +33,7 @@ set(benchmarks
     src/pathfinder/cpp/pathfinder.cpp
     src/canneal/cpp/canneal.cpp
     src/streamcluster/cpp/streamcluster.cpp
-    # src/swaptions/cpp/HJM_Securities.cpp
+    src/swaptions/cpp/swaptions.cpp
 )
 
 # Setting variables
