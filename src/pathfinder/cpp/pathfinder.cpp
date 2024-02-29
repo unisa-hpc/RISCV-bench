@@ -5,8 +5,25 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#ifdef RISCV_BENCH
+#include "riscv_util.h"
+#endif
+#include "timer.hpp"
 
 using namespace std;
+
+/*************************************************************************
+* RISC-V Vectorized Version
+* Author: Cristóbal Ramírez Lazo
+* email: cristobal.ramirez@bsc.es
+* Barcelona Supercomputing Center (2020)
+*************************************************************************/
+
+// #ifdef USE_RISCV_VECTOR
+// #include "../../common/vector_defines.h"
+// #endif
+
+/************************************************************************/
 
 //Enable RESULT_PRINT in order to see the result vector, for instruction count it should be disable
 #define RESULT_PRINT
@@ -19,33 +36,23 @@ using namespace std;
 int rows, cols;
 int* wall;
 int* result;
+float init_vec_time;
 string inputfilename;
 string outfilename;
+//#include "timer.h"
 
 void init(int argc, char** argv);
 void run();
+void run_vector();
 void output_printfile(int *dst, string& filename);
 
-/*************************************************************************
-*GET_TIME
-*returns a long int representing the time
-*************************************************************************/
-long long get_time() {
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    return (tv.tv_sec * 1000000) + tv.tv_usec;
-}
 
-// Returns the number of seconds elapsed between the two specified times
-float elapsed_time(long long start_time, long long end_time) {
-        return (float) (end_time - start_time) / (1000 * 1000);
-}
 /*************************************************************************/
 
 void init(int argc, char** argv)
 {
     if(argc!=4){
-        printf("Usage: pathfiner width num_of_steps input_file output_file\n");
+        printf("Usage: pathfinder cols, rows, output_file_name\n");
         exit(0);
     }
 
@@ -56,11 +63,9 @@ void init(int argc, char** argv)
     printf("cols: %d rows: %d \n", cols , rows);
 
     wall = new int[rows * cols];
-    // wall = (int*)malloc(sizeof(int)*rows*cols);
-
     result = new int[cols];
-    // result = (int*)malloc(sizeof(int)*cols);
     
+
     for (int i = 0; i < rows; i++)
     {
         for (int j = 0; j < cols; j++)
@@ -69,6 +74,16 @@ void init(int argc, char** argv)
         }
     }
     
+#ifdef INPUT_PRINT
+    for (int i = 0; i < rows; i++)
+    {
+        for (int j = 0; j < cols; j++)
+        {
+            printf("%d ",wall[i*cols+j]) ;
+        }
+        printf("\n") ;
+    }
+#endif
 }
 
 void fatal(char *s)
@@ -83,24 +98,45 @@ void fatal(char *s)
 
 int main(int argc, char** argv)
 {
+ 
+auto start_init = get_time();
 
-    long long start_0 = get_time();
-    init(argc,argv);
-    long long end_0 = get_time();
-    printf("TIME TO INIT DATA: %f\n", elapsed_time(start_0, end_0));
+#ifdef RISCV_BENCH
+    instr1 = get_inst_count();
+    cycles1 = get_cycles_count();
+#endif
 
-    run();
+// init function
+init(argc,argv);
 
-    return EXIT_SUCCESS;
+#ifdef RISCV_BENCH
+    // End instruction and cycles count of the region of interest
+    instr2 = get_inst_count();
+    cycles2 = get_cycles_count();
+#endif
+
+auto end_init = get_time();
+init_vec_time = elapsed_time(start_init, end_init);
+std::cout << "init_time [µ]: " << init_vec_time << std::endl;
+
+    
+ run();
+
+#ifdef RISCV_BENCH
+    std::cout << "NUMBER OF EXEC CYCLES :" << cycles2 - cycles1 << std::endl;
+    std::cout << "NUMBER OF INSTRUCTIONS EXECUTED :" << instr2 - instr1 << std::endl;
+#endif
+return EXIT_SUCCESS;
 }
+
 
 void run()
 {
     int min;
     int *src,*dst, *temp;
-        
-    printf("NUMBER OF RUNS: %d\n",NUM_RUNS);
-    long long start = get_time();
+    
+    
+    auto start = get_time();
 
     for (int j=0; j<NUM_RUNS; j++) {
         src = new int[cols];
@@ -113,8 +149,6 @@ void run()
             temp = src;
             src = dst;
             dst = temp;
-
-            //#pragma omp parallel for private(min)
             for(int n = 0; n < cols; n++){
               min = src[n];
               if (n > 0)
@@ -126,8 +160,20 @@ void run()
         }   
     }
 
-    long long end = get_time();
-    printf("TIME TO FIND THE SMALLEST PATH: %f\n", elapsed_time(start, end));
+    auto end = get_time();
+    float single_run_time = elapsed_time(start, end) / NUM_RUNS;
+    std::cout << "ref_time [µ]: " << elapsed_time(start, end) / NUM_RUNS << std::endl;
+    std::cout << "total_time [µ]: " << init_vec_time + single_run_time << std::endl;
+
+
+#ifdef RESULT_PRINT
+
+    output_printfile(dst, outfilename );
+
+#endif  // RESULT_PRINT
+    free(dst);
+    free(wall);
+    free(src);
 }
 
 void output_printfile(int *dst,  string& outfile ) {

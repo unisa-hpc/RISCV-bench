@@ -28,7 +28,7 @@ set(benchmarks
     src/jacobi-2d/cpp/jacobi-2d.cpp
     src/particlefilter/cpp/particlefilter.cpp
 
-    # src/pathfinder/cpp/pathfinder.cpp
+    src/pathfinder/cpp/pathfinder.cpp
 
     # src/streamcluster/cpp/streamcluster.cpp
     # src/swaptions/cpp/HJM_Securities.cpp
