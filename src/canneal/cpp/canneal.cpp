@@ -34,8 +34,6 @@
 #include <unistd.h>
 #include <vector>
 
-#include <time.h>
-#include <sys/time.h>
 
 /*************************************************************************
 * RISC-V Vectorized Version
@@ -61,8 +59,6 @@ void* entry_pt(void*);
 
 int main (int argc, char * const argv[]) {
 
-    struct timeval tv1, tv2;
-    struct timezone tz;
     double elapsed1=0.0;
     auto start_init = get_time();
 
