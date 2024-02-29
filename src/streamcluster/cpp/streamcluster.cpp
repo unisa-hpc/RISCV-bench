@@ -24,34 +24,18 @@
 #include <sys/resource.h>
 #include <limits.h>
 
+#include <time.h>
+#include <sys/time.h>
 #ifdef USE_RISCV_VECTOR
 #include "../../common/vector_defines.h"
 #endif
 
-#include "../../../global/riscv_util.h"
-
-#include <time.h>
-#include <sys/time.h>
-
-#ifdef ENABLE_THREADS
-#include <pthread.h>
-#include "parsec_barrier.hpp"
+#ifdef RISCV_BENCH
+#include "riscv_util.h"
 #endif
-#include "parsec_barrier.hpp"
-#ifdef TBB_VERSION
-#define TBB_STEALER (tbb::task_scheduler_init::occ_stealer)
-#define NUM_DIVISIONS (nproc)
-#include "tbb/task_scheduler_init.h"
-#include "tbb/blocked_range.h"
-#include "tbb/parallel_for.h"
-#include "tbb/parallel_reduce.h"
-#include "tbb/cache_aligned_allocator.h"
-using namespace tbb;
-#endif
+#include "timer.hpp"
 
-#ifdef ENABLE_PARSEC_HOOKS
-#include <hooks.h>
-#endif
+
 
 using namespace std;
 
@@ -1870,7 +1854,7 @@ void outcenterIDs( Points* centers, long* centerIDs, char* outfile ) {
 
   for( int i = 0; i < centers->num; i++ ) {
     if( is_a_median[i] ) {
-      fprintf(fp, "%u\n", centerIDs[i]);
+      fprintf(fp, "%lu\n", centerIDs[i]);
       fprintf(fp, "%lf\n", centers->p[i].weight);
       for( int k = 0; k < centers->dim; k++ ) {
   fprintf(fp, "%lf ", centers->p[i].coord[k]);
@@ -1935,7 +1919,7 @@ void streamCluster( PStream* stream,
   while(1) {
 
     size_t numRead  = stream->read(block, dim, chunksize ); 
-    fprintf(stderr,"read %d points\n",numRead);
+    fprintf(stderr,"read %ld points\n",numRead);
 
     if( stream->ferror() || numRead < (unsigned int)chunksize && !stream->feof() ) {
       fprintf(stderr, "error reading data!\n");
@@ -2012,18 +1996,8 @@ int main(int argc, char **argv)
   long kmin, kmax, n, chunksize, clustersize;
   int dim;
 
-#ifdef PARSEC_VERSION
-#define __PARSEC_STRING(x) #x
-#define __PARSEC_XSTRING(x) __PARSEC_STRING(x)
-        fprintf(stderr,"PARSEC Benchmark Suite Version "__PARSEC_XSTRING(PARSEC_VERSION)"\n");
   fflush(NULL);
-#else
-        fprintf(stderr,"PARSEC Benchmark Suite\n");
-  fflush(NULL);
-#endif //PARSEC_VERSION
-#ifdef ENABLE_PARSEC_HOOKS
-  __parsec_bench_begin(__parsec_streamcluster);
-#endif
+
 
   if (argc<10) {
     fprintf(stderr,"usage: %s k1 k2 d n chunksize clustersize infile outfile nproc\n",
@@ -2055,11 +2029,7 @@ int main(int argc, char **argv)
   nproc = atoi(argv[9]); //1
 
 
-#ifdef TBB_VERSION
-  fprintf(stderr,"TBB version. Number of divisions: %d\n",NUM_DIVISIONS);
-  tbb::task_scheduler_init init(nproc);
-#endif
-
+#
 
   srand48(SEED);
   PStream* stream;
@@ -2071,47 +2041,37 @@ int main(int argc, char **argv)
   }
 
 
-#ifdef ENABLE_PARSEC_HOOKS
-  __parsec_roi_begin();
-#endif
 
 
 //#ifdef USE_RISCV_VECTOR
-    struct timeval tv1, tv2;
-    struct timezone tz;
-    double elapsed=0.0;
-    gettimeofday(&tv1, &tz);
+
+    auto start_stream_cluster = get_time();
 
     // Start instruction and cycles count of the region of interest
+    #ifdef RISCV_BENCH
     unsigned long cycles1, cycles2, instr2, instr1;
     instr1 = get_inst_count();
     cycles1 = get_cycles_count();
+    #endif
 //#endif
 
   streamCluster(stream, kmin, kmax, dim, chunksize, clustersize, outfilename );
 
-//#ifdef USE_RISCV_VECTOR
     // End instruction and cycles count of the region of interest
+    #ifdef RISCV_BENCH
     instr2 = get_inst_count();
     cycles2 = get_cycles_count();
     // Instruction and cycles count of the region of interest
     printf("-CSR   NUMBER OF EXEC CYCLES :%lu\n", cycles2 - cycles1);
     printf("-CSR   NUMBER OF INSTRUCTIONS EXECUTED :%lu\n", instr2 - instr1);
+    #endif
+    auto end_stream_cluster = get_time();
+    float stream_cluster_time = elapsed_time(start_stream_cluster, end_stream_cluster);
+    std::cout << "stream_cluster_time [µ]: " << stream_cluster_time << std::endl;
 
-    gettimeofday(&tv2, &tz);
-    elapsed = (double) (tv2.tv_sec-tv1.tv_sec) + (double) (tv2.tv_usec-tv1.tv_usec) * 1.e-6; 
-    printf("\n\nstreamCluster Kernel took %8.8lf secs   \n", elapsed );
-//#endif
-
-#ifdef ENABLE_PARSEC_HOOKS
-  __parsec_roi_end();
-#endif
 
   delete stream;
 
-#ifdef ENABLE_PARSEC_HOOKS
-  __parsec_bench_end();
-#endif
   
   return 0;
 }
