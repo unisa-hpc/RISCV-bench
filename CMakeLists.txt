@@ -12,6 +12,14 @@ if(CMAKE_GENERATOR STREQUAL "Ninja")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fdiagnostics-color=always")
 endif()
 
+option(SYCL_IMPL "AdaptiveCpp | DPCPP" DPCPP)
+
+if(SYCL_IMPL STREQUAL "AdaptiveCpp")
+    find_package(AdaptiveCpp CONFIG REQUIRED)
+elseif(SYCL_IMPL STREQUAL "DPCPP")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsycl")
+endif()
+
 include_directories(${CMAKE_SOURCE_DIR}/global)
 
 # option(ENABLED_TIME_EVENT_PROFILING "Enable time profiling with sycl event" OFF)
@@ -20,11 +28,8 @@ option(RISCV_BENCH "Enable riscv" OFF)
 # TODO: add two flow for the different compilers (clang/gcc) to specify the correct flags for vectorization
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
-
-
 set(benchmarks
     src/axpy/cpp/axpy.cpp
-
     src/blackscholes/cpp/blackscholes.cpp
 
     src/jacobi-2d/cpp/jacobi-2d.cpp
@@ -36,28 +41,63 @@ set(benchmarks
     src/swaptions/cpp/swaptions.cpp
 )
 
-# Setting variables
-foreach(benchmark IN LISTS benchmarks)
-    get_filename_component(target ${benchmark} NAME_WE)
-    get_filename_component(FILE_DIR ${benchmark} DIRECTORY)
+if(ENABLE_SYCL)
+    set(sycl_benchmarks
+        src/axpy/sycl/axpy_sycl.cpp
+    )
+endif()
 
-    # Add all .cpp files in the cpp directory to a variable
-    file(GLOB SOURCES ${FILE_DIR}/*.cpp)
-    # Add all .hpp files in the cpp directory to a variable
-    file(GLOB HEADERS  ${FILE_DIR}/*.h)
-    add_executable(${target} ${SOURCES} ${HEADERS})
+if(ENABLE_SYCL)
+    # Setting variables
+    foreach(benchmark IN LISTS sycl_benchmarks)
+        get_filename_component(target ${benchmark} NAME_WE)
+        get_filename_component(FILE_DIR ${benchmark} DIRECTORY)
 
-    if(RISCV_BENCH)
-        target_compile_definitions(${target} PRIVATE RISCV_BENCH)
-    endif()
+        # Add all .cpp files in the cpp directory to a variable
+        file(GLOB SOURCES ${FILE_DIR}/*.cpp)
 
-    if(ENABLE_FAST_EXP)
-        target_compile_definitions(${target} PRIVATE AX_EXP)
-    endif()
-    install(TARGETS ${target} RUNTIME DESTINATION bin/benchmarks/)
-    get_filename_component(dir ${benchmark} DIRECTORY)
-    set_property(TARGET ${target} PROPERTY FOLDER ${dir})
-endforeach(benchmark)
+        # Add all .hpp files in the cpp directory to a variable
+        file(GLOB HEADERS ${FILE_DIR}/*.h)
+        add_executable(${target} ${SOURCES} ${HEADERS})
+
+        if(RISCV_BENCH)
+            target_compile_definitions(${target} PRIVATE RISCV_BENCH)
+        endif()
+
+        if(ENABLE_FAST_EXP)
+            target_compile_definitions(${target} PRIVATE AX_EXP)
+        endif()
+
+        install(TARGETS ${target} RUNTIME DESTINATION bin/benchmarks/)
+        get_filename_component(dir ${benchmark} DIRECTORY)
+        set_property(TARGET ${target} PROPERTY FOLDER ${dir})
+    endforeach(benchmark)
+else()
+    # Setting variables
+    foreach(benchmark IN LISTS benchmarks)
+        get_filename_component(target ${benchmark} NAME_WE)
+        get_filename_component(FILE_DIR ${benchmark} DIRECTORY)
+
+        # Add all .cpp files in the cpp directory to a variable
+        file(GLOB SOURCES ${FILE_DIR}/*.cpp)
+
+        # Add all .hpp files in the cpp directory to a variable
+        file(GLOB HEADERS ${FILE_DIR}/*.h)
+        add_executable(${target} ${SOURCES} ${HEADERS})
+
+        if(RISCV_BENCH)
+            target_compile_definitions(${target} PRIVATE RISCV_BENCH)
+        endif()
+
+        if(ENABLE_FAST_EXP)
+            target_compile_definitions(${target} PRIVATE AX_EXP)
+        endif()
+
+        install(TARGETS ${target} RUNTIME DESTINATION bin/benchmarks/)
+        get_filename_component(dir ${benchmark} DIRECTORY)
+        set_property(TARGET ${target} PROPERTY FOLDER ${dir})
+    endforeach(benchmark)
+endif()
 
 # The "compiletime" target should only be used in the context of the compile time evaluation script
 # set_target_properties(compiletime PROPERTIES EXCLUDE_FROM_ALL 1)
