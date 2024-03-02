@@ -46,6 +46,8 @@ if(ENABLE_SYCL)
         src/axpy/sycl/axpy_sycl.cpp
         src/blackscholes/sycl/blackscholes_sycl.cpp
         src/jacobi-2d/sycl/jacobi-2d_sycl.cpp
+        src/particlefilter/sycl/particlefilter_sycl.cpp
+        src/pathfinder/sycl/pathfinder_sycl.cpp
     )
 endif()
 
