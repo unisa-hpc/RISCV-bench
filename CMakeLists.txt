@@ -45,6 +45,7 @@ if(ENABLE_SYCL)
     set(sycl_benchmarks
         src/axpy/sycl/axpy_sycl.cpp
         src/blackscholes/sycl/blackscholes_sycl.cpp
+        src/jacobi-2d/sycl/jacobi-2d_sycl.cpp
     )
 endif()
 
