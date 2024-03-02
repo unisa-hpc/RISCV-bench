@@ -44,6 +44,7 @@ set(benchmarks
 if(ENABLE_SYCL)
     set(sycl_benchmarks
         src/axpy/sycl/axpy_sycl.cpp
+        src/blackscholes/sycl/blackscholes_sycl.cpp
     )
 endif()
 
