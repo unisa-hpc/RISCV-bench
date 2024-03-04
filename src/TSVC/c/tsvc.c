@@ -417,7 +417,12 @@ real_t s132(struct args_t * func_args)
 
 
 
-
+void s151s(real_t a[LEN_1D], real_t b[LEN_1D],  int m)
+{
+    for (int i = 0; i < LEN_1D-1; i++) {
+        a[i] = a[i + m] + b[i];
+    }
+}
 
 real_t s151(struct args_t * func_args)
 {
@@ -1481,6 +1486,13 @@ real_t s293(struct args_t * func_args)
 //            IDIOM RECOGNITION            *
 //                                *
 // **********************************************************
+
+real_t test(real_t* A){
+  real_t s = (real_t)0.0;
+  for (int i = 0; i < 4; i++)
+    s += A[i];
+  return s;
+}
 
 real_t s31111(struct args_t * func_args)
 {

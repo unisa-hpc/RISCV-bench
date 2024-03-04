@@ -5,7 +5,7 @@ ifndef COMPILER
 $(error No compiler specified!)
 endif
 
-SRC_DIR=./src
+SRC_DIR=./c
 
 all:
 	@$(MAKE) -C $(SRC_DIR) COMPILER=$(COMPILER)                NO_OMP=1 SUFFIX=_default
