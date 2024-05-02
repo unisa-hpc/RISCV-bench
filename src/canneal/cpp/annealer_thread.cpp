@@ -76,6 +76,13 @@ void annealer_thread::Run()
         accepted_good_moves = 0;
         accepted_bad_moves = 0;
 
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for
+        #endif
+        
         for (int i = 0; i < _moves_per_thread_temp; i++){
             a = b;
             a_id = b_id;

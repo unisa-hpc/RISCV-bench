@@ -52,6 +52,12 @@ void netlist::release(netlist_elem* elem)
 routing_cost_t netlist::total_routing_cost()
 {
 	routing_cost_t rval = 0;
+	#ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
 	for (std::map<std::string, netlist_elem*>::iterator iter = _elem_names.begin();
 		 iter != _elem_names.end();
 		 ++iter){
@@ -68,6 +74,12 @@ routing_cost_t netlist::total_routing_cost()
 //*****************************************************************************************
 void netlist::shuffle(Rng* rng)
 {
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
 	for (int i = 0; i < _max_x * _max_y * 1000; i++){
 		netlist_elem *a, *b;
 		get_random_pair(&a, &b, rng);
@@ -175,6 +187,12 @@ netlist::netlist(const std::string& filename)
 	
 	//and set each one to its correct value
 	unsigned i_elem = 0;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
 	for (int x = 0; x < _max_x; x++){
 		for (int y = 0; y < _max_y; y++){
 			location_t* loc = &_locations.at(x).at(y);
@@ -255,7 +273,12 @@ void netlist::print_locations(const std::string& filename)
 {
 	ofstream fout(filename.c_str());
 	assert(fout.is_open());
-
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
 	for (std::map<std::string, netlist_elem*>::iterator iter = _elem_names.begin();
 		 iter != _elem_names.end();
 		 ++iter){
