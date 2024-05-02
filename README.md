@@ -1,8 +1,8 @@
 # RISCV-bench
 
 
-RISC-V Benchmark Suite, work in progress!
-</br> This repository contains a set of benchmarks for RISC-V. 
+**RISC-V Benchmark Suite**
+</br> This repository contains a set of benchmarks for RISC-V and RVV. 
 </br> The benchmarks are written in C/C++ and are compiled using gcc/g++. 
 </br> *The benchmarks can be compiled using the following command line arguments.*
 
@@ -10,7 +10,7 @@ RISC-V Benchmark Suite, work in progress!
     - Specifies the GCC compiler version 8.4.0 
 
 - `-march=<arch>`  
-    - Sets the target architecture for the compilation RISC-V.
+    - Sets the RISC-V target architecture for the compilation.
     - Replace `<arch>` with the specific architecture and vector version (e.g., `rv64imafdcv0p7`).
 
 - `-O3 -ftree-vectorize`  
@@ -32,7 +32,6 @@ RISC-V Benchmark Suite, work in progress!
 - `-o <output_file>` 
     - Specifies the name of the output file.
     - Replace `output_file` with your desired output file name (e.g., `main.exe`).
-
 
 
 
@@ -89,6 +88,32 @@ $ gcc-8.4.0 -march=<arch> "C File".c -O2 -fopenmp -c -S -o <output_file.asm>
 
 $ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O2 -fopenmp -c -S -o main.asm
 ```
+## Using Cmake File 
+
+If you want to compile the benchmarks using the CMake file, you can use the following commands.
+
+Clone RISCV-bench repository
+
+``` $ clone https://github.com/unisa-hpc/RISCV-bench/ ```
+
+Navigate into repo and create a build directory
+
+``` 
+$ cd RISCV-bench
+$ mkdir build && cd build 
+```
+
+Example cross compiling with CMake for RISCV architecture by using g++ compiler
+
+```
+cmake -DCMAKE_CXX_COMPILER=riscv64-unknown-linux-gnu-g++ 
+-DCMAKE_CXX_FLAGS="-march=rv64imafdcv0p7 -O3 -ftree-vectorize -static" 
+-DRISCV_BENCH=ON
+-DMULTI_CORE=OFF
+-DSINGLE_CORE=ON ..
+```
+
+
 
 
 ## Running applications
