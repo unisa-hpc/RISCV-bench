@@ -1,4 +1,8 @@
 .vscode/*
 build/*
 *.s
+*.o
 *.out
+*.exe
+Makefile
+src/TSVC/bin/*
