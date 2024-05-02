@@ -25,6 +25,10 @@ include_directories(${CMAKE_SOURCE_DIR}/global)
 # option(ENABLED_TIME_EVENT_PROFILING "Enable time profiling with sycl event" OFF)
 option(RISCV_BENCH "Enable riscv" OFF)
 
+option(SINGLE_CORE "Enable single core" OFF)
+option(MULTI_CORE "Enable multi core" OFF)
+
+
 # TODO: add two flow for the different compilers (clang/gcc) to specify the correct flags for vectorization
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
@@ -68,6 +72,15 @@ if(ENABLE_SYCL)
             target_compile_definitions(${target} PRIVATE RISCV_BENCH)
         endif()
 
+        if(SINGLE_CORE)
+            target_compile_definitions(${target} PRIVATE SINGLE_CORE)
+        endif(SINGLE_CORE)
+        
+        if(MULTI_CORE)
+            target_compile_definitions(${target} PRIVATE MULTI_CORE)
+        endif(MULTI_CORE)
+
+
         if(ENABLE_FAST_EXP)
             target_compile_definitions(${target} PRIVATE AX_EXP)
         endif()
@@ -92,6 +105,14 @@ else()
         if(RISCV_BENCH)
             target_compile_definitions(${target} PRIVATE RISCV_BENCH)
         endif()
+
+        if(SINGLE_CORE)
+            target_compile_definitions(${target} PRIVATE SINGLE_CORE)
+        endif(SINGLE_CORE)
+
+        if(MULTI_CORE)
+            target_compile_definitions(${target} PRIVATE MULTI_CORE)
+        endif(MULTI_CORE)
 
         if(ENABLE_FAST_EXP)
             target_compile_definitions(${target} PRIVATE AX_EXP)
