@@ -12,7 +12,13 @@
 void axpy_ref(float a, std::vector<float> &dx, std::vector<float> &dy)
 {
     assert(dx.size() == dy.size());
-    // pragma omp simd
+    // Define pragma omp simd or pragma omp parallel for 
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (size_t i = 0; i < dx.size(); i++)
     {
         dy[i] += a * dx[i];

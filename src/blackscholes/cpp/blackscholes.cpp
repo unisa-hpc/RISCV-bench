@@ -282,6 +282,13 @@ int main(int argc, char **argv)
   data = new OptionData[numOptions];
   // prices = (fptype*)malloc(numOptions*sizeof(fptype));
   prices = new fptype[numOptions];
+
+  #ifdef SINGLE_CORE
+  #pragma omp simd
+  #endif
+  #ifdef MULTI_CORE
+  #pragma omp parallel for
+  #endif
   for (loopnum = 0; loopnum < numOptions; ++loopnum)
   {
     rv = fscanf(file, "%f %f %f %f %f %f %c %f %f", &data[loopnum].s, &data[loopnum].strike, &data[loopnum].r, &data[loopnum].divq, &data[loopnum].v, &data[loopnum].t, &data[loopnum].OptionType, &data[loopnum].divs, &data[loopnum].DGrefval);
@@ -321,6 +328,12 @@ int main(int argc, char **argv)
   buffer2 = new int[numOptions * sizeof(fptype) + PAD];
   otype = (int *)(((unsigned long long)buffer2 + PAD) & ~(LINESIZE - 1));
 
+  #ifdef SINGLE_CORE
+  #pragma omp simd
+  #endif
+  #ifdef MULTI_CORE
+  #pragma omp parallel for
+  #endif
   for (i = 0; i < numOptions; i++)
   {
     otype[i] = (data[i].OptionType == 'P') ? 1 : 0;
