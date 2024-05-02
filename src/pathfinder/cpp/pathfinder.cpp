@@ -102,8 +102,8 @@ int main(int argc, char** argv)
 auto start_init = get_time();
 
 #ifdef RISCV_BENCH
-    instr1 = get_inst_count();
-    cycles1 = get_cycles_count();
+    auto instr1 = get_inst_count();
+    auto cycles1 = get_cycles_count();
 #endif
 
 // init function
@@ -111,8 +111,8 @@ init(argc,argv);
 
 #ifdef RISCV_BENCH
     // End instruction and cycles count of the region of interest
-    instr2 = get_inst_count();
-    cycles2 = get_cycles_count();
+    auto instr2 = get_inst_count();
+    auto cycles2 = get_cycles_count();
 #endif
 
 auto end_init = get_time();
