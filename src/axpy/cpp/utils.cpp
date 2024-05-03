@@ -13,6 +13,12 @@ void capture_ref_result(float *y, float* y_ref, int n)
 {
    int i;
    
+   #ifdef SINGLE_CORE
+   #pragma omp simd
+   #endif
+   #ifdef MULTI_CORE
+   #pragma omp parallel for
+   #endif
    for (i=0; i<n; i++) {
       y_ref[i]=y[i];
      
@@ -26,6 +32,8 @@ void test_result(float *y, float *y_ref, long nrows)
    long row;
    int nerrs=0;
    /* Compute with the result to keep the compiler for marking the code as dead */
+
+
    for (row=0; row<nrows; row++) {
       float error = y[row] - y_ref[row];
       if (fabs(error) > 0.0000001)  {
