@@ -39,7 +39,7 @@ int* result;
 float init_vec_time;
 string inputfilename;
 string outfilename;
-//#include "timer.h"
+
 
 void init(int argc, char** argv);
 void run();
@@ -65,16 +65,30 @@ void init(int argc, char** argv)
     wall = new int[rows * cols];
     result = new int[cols];
     
-
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (int i = 0; i < rows; i++)
     {
         for (int j = 0; j < cols; j++)
         {
-            wall[i*cols+j] = rand() % 10;
+            // wall[i*cols+j] = rand() % 10;
+            wall[i*cols+j] = 10;
+            
         }
     }
     
 #ifdef INPUT_PRINT
+
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (int i = 0; i < rows; i++)
     {
         for (int j = 0; j < cols; j++)
@@ -138,6 +152,12 @@ void run()
     
     auto start = get_time();
 
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (int j=0; j<NUM_RUNS; j++) {
         src = new int[cols];
         for (int x = 0; x < cols; x++){
@@ -149,6 +169,7 @@ void run()
             temp = src;
             src = dst;
             dst = temp;
+            
             for(int n = 0; n < cols; n++){
               min = src[n];
               if (n > 0)
@@ -181,6 +202,12 @@ void output_printfile(int *dst,  string& outfile ) {
     myfile.open(outfile);
     assert(myfile.is_open());
 
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (int j = 0; j < cols; j++)
     {
         myfile << dst[j] <<" " ;
