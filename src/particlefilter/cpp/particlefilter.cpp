@@ -60,18 +60,16 @@ float roundDouble(float value)
     else
         return newValue++;
 }
-/**
- * Set values of the 3D array to a newValue if that value is equal to the testValue
- * @param testValue The value to be replaced
- * @param newValue The value to replace testValue with
- * @param array3D The image vector
- * @param dimX The x dimension of the frame
- * @param dimY The y dimension of the frame
- * @param dimZ The number of frames
- */
+
 void setIf(int testValue, int newValue, int *array3D, int *dimX, int *dimY, int *dimZ)
 {
     int x, y, z;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < *dimX; x++)
     {
         for (y = 0; y < *dimY; y++)
@@ -84,14 +82,7 @@ void setIf(int testValue, int newValue, int *array3D, int *dimX, int *dimY, int 
         }
     }
 }
-/**
- * Generates a uniformly distributed random number using the provided seed and GCC's settings for the Linear Congruential Generator (LCG)
- * @see http://en.wikipedia.org/wiki/Linear_congruential_generator
- * @note This function is thread-safe
- * @param seed The seed array
- * @param index The specific index of the seed to be advanced
- * @return a uniformly distributed number [0, 1)
- */
+
 float randu(int *seed, int index)
 {
     int num = A * seed[index] + C;
@@ -99,54 +90,7 @@ float randu(int *seed, int index)
     return fabs(seed[index] / ((float)M));
 }
 
-// #ifdef USE_RISCV_VECTOR
-// /*
-// inline _MMR_f64 randu_vector(int * seed, int index ,unsigned long int gvl)
-// {
-//     _MMR_i32    xseed = _MM_LOAD_i32(&seed[index],gvl);
-//     _MMR_i32    xA = _MM_SET_i32(A,gvl);
-//     _MMR_i32    xC = _MM_SET_i32(C,gvl);
-//     _MMR_i32    xM = _MM_SET_i32((int)M,gvl);
 
-//     xseed =  _MM_MUL_i32(xseed,xA,gvl);
-//     xseed =  _MM_ADD_i32(xseed,xC,gvl);
-//     xseed =  _MM_REM_i32(xseed,xM,gvl);
-
-//     _MM_STORE_i32(&seed[index],xseed,gvl);
-//     FENCE();
-//     _MMR_f64    xResult;
-//     xResult = _MM_DIV_f64(_MM_VFWCVT_f64_f32(_MM_VFCVT_F_X_f32(xseed,gvl),gvl),_MM_SET_f64((float)M,gvl),gvl);
-//     xResult = _MM_VFSGNJX_f64(xResult,xResult,gvl);
-//     return xResult;
-// }
-// */
-// inline _MMR_f64 randu_vector(long int * seed, int index , float* result, int* num, unsigned long int gvl)
-// {
-//     /*
-//     Esta parte del codigo deberia ser en 32 bits, pero las instrucciones de conversion aún no están disponibles,
-//     moviendo todo a 64 bits el resultado cambia ya que no se desborda, y las variaciones son muchas.
-//     */
-//     //float result[256];
-//     //int num[256];
-//     for(int x = index; x < index+gvl; x++){
-//         num[x-index] = A*seed[x] + C;
-//         seed[x] = num[x-index] % M;
-//         result[x-index] = fabs(seed[x]/((float) M));
-//     }
-//     _MMR_f64    xResult;
-//     xResult = _MM_LOAD_f64(&result[0],gvl);
-//     FENCE();
-//     return xResult;
-// }
-// #endif // USE_RISCV_VECTOR
-/**
- * Generates a normally distributed random number using the Box-Muller transformation
- * @note This function is thread-safe
- * @param seed The seed array
- * @param index The specific index of the seed to be advanced
- * @return a float representing random number generated using the Box-Muller algorithm
- * @see http://en.wikipedia.org/wiki/Normal_distribution, section computing value for normal random distribution
- */
 float randn(int *seed, int index)
 {
     /*Box-Muller algorithm*/
@@ -157,33 +101,15 @@ float randn(int *seed, int index)
     return sqrt(rt) * cosine;
 }
 
-// #ifdef USE_RISCV_VECTOR
-// inline _MMR_f64 randn_vector(long int * seed, int index ,float* randu_vector_result,int* randu_vector_num,unsigned long int gvl){
-//     /*Box-Muller algorithm*/
-//     _MMR_f64    xU = randu_vector(seed,index,randu_vector_result,randu_vector_num,gvl);
-//     _MMR_f64    xV = randu_vector(seed,index,randu_vector_result,randu_vector_num,gvl);
-//     _MMR_f64    xCosine;
-//     _MMR_f64    xRt;
-
-//     xV = _MM_MUL_f64(_MM_SET_f64(PI*2.0,gvl),xV,gvl);
-//     xCosine =_MM_COS_f64(xV,gvl);
-//     //FENCE();
-//     xU = _MM_LOG_f64(xU,gvl);
-//     xRt =  _MM_MUL_f64(_MM_SET_f64(-2.0,gvl),xU,gvl);
-//     return _MM_MUL_f64(_MM_SQRT_f64(xRt,gvl),xCosine,gvl);
-// }
-// #endif // USE_RISCV_VECTOR
-/**
- * Sets values of 3D matrix using randomly generated numbers from a normal distribution
- * @param array3D The video to be modified
- * @param dimX The x dimension of the frame
- * @param dimY The y dimension of the frame
- * @param dimZ The number of frames
- * @param seed The seed array
- */
 void addNoise(int *array3D, int *dimX, int *dimY, int *dimZ, int *seed)
 {
     int x, y, z;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < *dimX; x++)
     {
         for (y = 0; y < *dimY; y++)
@@ -204,6 +130,12 @@ void strelDisk(int *disk, int radius)
 {
     int diameter = radius * 2 - 1;
     int x, y;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < diameter; x++)
     {
         for (y = 0; y < diameter; y++)
@@ -214,17 +146,7 @@ void strelDisk(int *disk, int radius)
         }
     }
 }
-/**
- * Dilates the provided video
- * @param matrix The video to be dilated
- * @param posX The x location of the pixel to be dilated
- * @param posY The y location of the pixel to be dilated
- * @param poxZ The z location of the pixel to be dilated
- * @param dimX The x dimension of the frame
- * @param dimY The y dimension of the frame
- * @param dimZ The number of frames
- * @param error The error radius
- */
+
 void dilate_matrix(int *matrix, int posX, int posY, int posZ, int dimX, int dimY, int dimZ, int error)
 {
     int startX = posX - error;
@@ -251,18 +173,16 @@ void dilate_matrix(int *matrix, int posX, int posY, int posZ, int dimX, int dimY
     }
 }
 
-/**
- * Dilates the target matrix using the radius as a guide
- * @param matrix The reference matrix
- * @param dimX The x dimension of the video
- * @param dimY The y dimension of the video
- * @param dimZ The z dimension of the video
- * @param error The error radius to be dilated
- * @param newMatrix The target matrix
- */
+
 void imdilate_disk(int *matrix, int dimX, int dimY, int dimZ, int error, int *newMatrix)
 {
     int x, y, z;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (z = 0; z < dimZ; z++)
     {
         for (x = 0; x < dimX; x++)
@@ -277,19 +197,19 @@ void imdilate_disk(int *matrix, int dimX, int dimY, int dimZ, int error, int *ne
         }
     }
 }
-/**
- * Fills a 2D array describing the offsets of the disk object
- * @param se The disk object
- * @param numOnes The number of ones in the disk
- * @param neighbors The array that will contain the offsets
- * @param radius The radius used for dilation
- */
+
 void getneighbors(int *se, int numOnes, float *neighbors, int radius)
 {
     int x, y;
     int neighY = 0;
     int center = radius - 1;
     int diameter = radius * 2 - 1;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < diameter; x++)
     {
         for (y = 0; y < diameter; y++)
@@ -303,18 +223,7 @@ void getneighbors(int *se, int numOnes, float *neighbors, int radius)
         }
     }
 }
-/**
- * The synthetic video sequence we will work with here is composed of a
- * single moving object, circular in shape (fixed radius)
- * The motion here is a linear motion
- * the foreground intensity and the backgrounf intensity is known
- * the image is corrupted with zero mean Gaussian noise
- * @param I The video itself
- * @param IszX The x dimension of the video
- * @param IszY The y dimension of the video
- * @param Nfr The number of frames of the video
- * @param seed The seed array used for number generation
- */
+
 void videoSequence(int *I, int IszX, int IszY, int Nfr, int *seed)
 {
     int k;
@@ -326,6 +235,12 @@ void videoSequence(int *I, int IszX, int IszY, int Nfr, int *seed)
 
     /*move point*/
     int xk, yk, pos;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (k = 1; k < Nfr; k++)
     {
         xk = abs(x0 + (k - 1));
@@ -340,6 +255,12 @@ void videoSequence(int *I, int IszX, int IszY, int Nfr, int *seed)
     int *newMatrix = (int *)malloc(sizeof(int) * IszX * IszY * Nfr);
     imdilate_disk(I, IszX, IszY, Nfr, 5, newMatrix);
     int x, y;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < IszX; x++)
     {
         for (y = 0; y < IszY; y++)
@@ -358,29 +279,22 @@ void videoSequence(int *I, int IszX, int IszY, int Nfr, int *seed)
     /*add noise*/
     addNoise(I, &IszX, &IszY, &Nfr, seed);
 }
-/**
- * Determines the likelihood sum based on the formula: SUM( (IK[IND] - 100)^2 - (IK[IND] - 228)^2)/ 100
- * @param I The 3D matrix
- * @param ind The current ind array
- * @param numOnes The length of ind array
- * @return A float representing the sum
- */
+
 float calcLikelihoodSum(int *I, int *ind, int numOnes)
 {
     float likelihoodSum = 0.0f;
     int y;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (y = 0; y < numOnes; y++)
         likelihoodSum += (pow((I[ind[y]] - 100), 2) - pow((I[ind[y]] - 228), 2)) / 50.0f;
     return likelihoodSum;
 }
-/**
- * Finds the first element in the CDF that is greater than or equal to the provided value and returns that index
- * @note This function uses sequential search
- * @param CDF The CDF
- * @param lengthCDF The length of CDF
- * @param value The value to be found
- * @return The index of value in the CDF; if value is never found, returns the last index
- */
+
 int findIndex(float *__restrict__ CDF, int lengthCDF, float value)
 {
     int index = -1;
@@ -409,18 +323,10 @@ int findIndex(float *__restrict__ CDF, int lengthCDF, float value)
     return index;
 }
 
-/**
- * Finds the first element in the CDF that is greater than or equal to the provided value and returns that index
- * @note This function uses binary search before switching to sequential search
- * @param CDF The CDF
- * @param beginIndex The index to start searching from
- * @param endIndex The index to stop searching
- * @param value The value to find
- * @return The index of value in the CDF; if value is never found, returns the last index
- * @warning Use at your own risk; not fully tested
- */
+
 int findIndexBin(float *__restrict__ CDF, int beginIndex, int endIndex, float value)
 {
+
     if (endIndex < beginIndex)
         return -1;
     int middleIndex = beginIndex + ((endIndex - beginIndex) / 2);
@@ -443,17 +349,7 @@ int findIndexBin(float *__restrict__ CDF, int beginIndex, int endIndex, float va
         return findIndexBin(CDF, beginIndex, middleIndex + 1, value);
     return findIndexBin(CDF, middleIndex - 1, endIndex, value);
 }
-/**
- * The implementation of the particle filter using OpenMP for many frames
- * @see http://openmp.org/wp/
- * @note This function is designed to work with a video of several frames. In addition, it references a provided MATLAB function which takes the video, the objxy matrix and the x and y arrays as arguments and returns the likelihoods
- * @param I The video to be run
- * @param IszX The x dimension of the video
- * @param IszY The y dimension of the video
- * @param Nfr The number of frames
- * @param seed The seed array used for random number generation
- * @param Nparticles The number of particles to be used
- */
+
 void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__restrict__ seed, int Nparticles)
 {
 
@@ -470,6 +366,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
     strelDisk(disk, radius);
     int countOnes = 0;
     int x, y;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < diameter; x++)
     {
         for (y = 0; y < diameter; y++)
@@ -491,6 +393,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
     // initial weights are all equal (1/Nparticles)
     float *weights = (float *)malloc(sizeof(float) * Nparticles);
     // #pragma omp parallel for shared(weights, Nparticles) private(x)
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < Nparticles; x++)
     {
         weights[x] = 1.0f / ((float)(Nparticles));
@@ -509,6 +417,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
     float *u = (float *)malloc(sizeof(float) * Nparticles);
     int *ind = (int *)malloc(sizeof(int) * countOnes * Nparticles);
     // #pragma omp parallel for shared(arrayX, arrayY, xe, ye) private(x)
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (x = 0; x < Nparticles; x++)
     {
         arrayX[x] = xe;
@@ -518,6 +432,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
 
     auto set_arrays_time = elapsed_time(get_weights, get_time());
     int indX, indY;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (k = 1; k < Nfr; k++)
     {
         auto set_arrays = get_time();
@@ -730,6 +650,12 @@ int main(int argc, char *argv[])
     // establish seed
     int *seed = (int *)malloc(sizeof(int) * Nparticles);
     int i;
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    #ifdef MULTI_CORE
+    #pragma omp parallel for
+    #endif
     for (i = 0; i < Nparticles; i++)
     {
         seed[i] = time(0) * i;
@@ -768,10 +694,7 @@ int main(int argc, char *argv[])
     printf("-CSR   NUMBER OF EXEC CYCLES :%lu\n", cycles2 - cycles1);
     printf("-CSR   NUMBER OF INSTRUCTIONS EXECUTED :%lu\n", instr2 - instr1);
 #endif
-    // #ifdef USE_RISCV_VECTOR
-    // free(randu_vector_result);
-    // free(randu_vector_num);
-    // #endif
+
 
     free(seed);
     free(I);
