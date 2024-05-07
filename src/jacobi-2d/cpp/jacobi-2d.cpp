@@ -236,7 +236,7 @@ string outfilename;
 // }
 
 
-
+// ===============================================================================================
 
 
 /*  
@@ -252,28 +252,150 @@ string outfilename;
 
 
 // Initialize the 1D arrays while mapping to a 2D-like interface.
-void init_array(int n, DATA_TYPE *A, DATA_TYPE *B) {
+// void init_array(int n, DATA_TYPE *A, DATA_TYPE *B) {
 
-  for (int i = 0; i < n; ++i) {
-      #ifdef SINGLE_CORE
-      #pragma omp simd
-      #endif
-      for (int j = 0; j < n; ++j) {
-          A[i * n + j] = ((DATA_TYPE)i * (j + 2) + 2) / n;
-          B[i * n + j] = ((DATA_TYPE)i * (j + 3) + 3) / n;
-      }
+//   for (int i = 0; i < n; ++i) {
+//       #ifdef SINGLE_CORE
+//       #pragma omp simd
+//       #endif
+//       for (int j = 0; j < n; ++j) {
+//           A[i * n + j] = ((DATA_TYPE)i * (j + 2) + 2) / n;
+//           B[i * n + j] = ((DATA_TYPE)i * (j + 3) + 3) / n;
+//       }
+//     }
+// }
+
+// void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE *A, DATA_TYPE *B) {
+    
+//     for (int t = 0; t < tsteps; ++t) {
+//         for (int i = 1; i < n - 1; ++i) {
+//             #ifdef SINGLE_CORE
+//             #pragma omp simd
+//             #endif
+//             for (int j = 1; j < n - 1; ++j) {
+//                 B[i * n + j] = 0.2f * (A[i * n + j] + A[i * n + j - 1] + A[i * n + j + 1] + A[(i + 1) * n + j] + A[(i - 1) * n + j]);
+//             }
+//         }
+
+//         for (int i = 1; i < n - 1; ++i) {
+//             #ifdef SINGLE_CORE
+//             #pragma omp simd
+//             #endif
+//             for (int j = 1; j < n - 1; ++j) {
+//                 A[i * n + j] = 0.2f * (B[i * n + j] + B[i * n + j - 1] + B[i * n + j + 1] + B[(i + 1) * n + j] + B[(i - 1) * n + j]);
+//             }
+//         }
+//     }
+// }
+
+
+// void output_printfile(int n, DATA_TYPE *A, const std::string &outfile) {
+//     std::ofstream myfile;
+//     myfile.open(outfile);
+//     assert(myfile.is_open());
+//     for (int i = 0; i < n; ++i) {
+
+//         #ifdef SINGLE_CORE
+//         #pragma omp simd
+//         #endif
+//         for (int j = 0; j < n; ++j) {
+//             myfile << std::fixed << std::setprecision(4) << A[i * n + j] << " ";
+//         }
+//         myfile << "\n";
+//     }
+
+//     myfile.close();
+// }
+
+
+// int main(int argc, char **argv) {
+//     if (argc != 4) {
+//         std::cerr << "Usage: <program> <N> <TSTEPS> <output_file>\n";
+//         return EXIT_FAILURE;
+//     }
+
+//     int N = std::atoi(argv[1]);
+//     int TSTEPS = std::atoi(argv[2]);
+//     std::string outfilename = argv[3];
+
+//     // Allocate contiguous 1D arrays with proper alignment 
+//     // Using aligned_alloc instead of allo to ensure 32-byte alignment
+//     DATA_TYPE *A = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
+//     DATA_TYPE *B = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
+
+//     // Initialize the arrays
+//     init_array(N, A, B);
+
+//     // Timing logic before computation
+//     auto start = get_time();
+// #ifdef RISCV_BENCH
+//     auto instr1 = get_inst_count();
+//     auto cycles1 = get_cycles_count();
+// #endif
+
+//     // Execute the Jacobi kernel
+//     kernel_jacobi_2d(TSTEPS, N, A, B);
+
+// #ifdef RISCV_BENCH
+//     // Record instruction and cycle counts for analysis
+//     auto instr2 = get_inst_count();
+//     auto cycles2 = get_cycles_count();
+// #endif
+
+//     // Timing logic after computation
+//     auto end = get_time();
+//     std::cout << "time: " << elapsed_time(start, end) << "\n";
+
+// #ifdef RISCV_BENCH
+//     std::cout << "NUMBER OF EXEC CYCLES: " << cycles2 - cycles1 << "\n";
+//     std::cout << "NUMBER OF INSTRUCTIONS EXECUTED: " << instr2 - instr1 << "\n";
+// #endif
+
+// #ifdef RESULT_PRINT
+//     output_printfile(N, A, outfilename);
+// #endif
+
+//     // Be clean
+//     std::free(A);
+//     std::free(B);
+
+//     return 0;
+// }
+
+ 
+ // ===============================================================================================
+
+ 
+ /* * Added: Allocation for a contiguous and aligned 2D array 
+    * Changes Made:
+    * Change the code to use 2D arrays instead of 1D arrays.
+    * The arrays are allocated as contiguous 2D arrays.
+    * The 2D array indexing is used as is.
+    * SIMD pragma is used to parallelize the inner loop.
+ */ 
+
+
+// Initialize the 2D arrays
+void init_array(int n, DATA_TYPE **A, DATA_TYPE **B) {
+    for (int i = 0; i < n; ++i) {
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        for (int j = 0; j < n; ++j) {
+            A[i][j] = ((DATA_TYPE)i * (j + 2) + 2) / n;
+            B[i][j] = ((DATA_TYPE)i * (j + 3) + 3) / n;
+        }
     }
 }
 
-void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE *A, DATA_TYPE *B) {
-    
+void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE **A, DATA_TYPE **B) {
     for (int t = 0; t < tsteps; ++t) {
         for (int i = 1; i < n - 1; ++i) {
             #ifdef SINGLE_CORE
             #pragma omp simd
             #endif
             for (int j = 1; j < n - 1; ++j) {
-                B[i * n + j] = 0.2f * (A[i * n + j] + A[i * n + j - 1] + A[i * n + j + 1] + A[(i + 1) * n + j] + A[(i - 1) * n + j]);
+                B[i][j] = 0.2f * (A[i][j] + A[i][j - 1] + A[i][j + 1] + A[i + 1][j] + A[i - 1][j]);
             }
         }
 
@@ -282,31 +404,27 @@ void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE *A, DATA_TYPE *B) {
             #pragma omp simd
             #endif
             for (int j = 1; j < n - 1; ++j) {
-                A[i * n + j] = 0.2f * (B[i * n + j] + B[i * n + j - 1] + B[i * n + j + 1] + B[(i + 1) * n + j] + B[(i - 1) * n + j]);
+                A[i][j] = 0.2f * (B[i][j] + B[i][j - 1] + B[i][j + 1] + B[i + 1][j] + B[i - 1][j]);
             }
         }
     }
 }
 
-
-void output_printfile(int n, DATA_TYPE *A, const std::string &outfile) {
+void output_printfile(int n, DATA_TYPE **A, const std::string &outfile) {
     std::ofstream myfile;
     myfile.open(outfile);
     assert(myfile.is_open());
     for (int i = 0; i < n; ++i) {
-
         #ifdef SINGLE_CORE
         #pragma omp simd
         #endif
         for (int j = 0; j < n; ++j) {
-            myfile << std::fixed << std::setprecision(4) << A[i * n + j] << " ";
+            myfile << std::fixed << std::setprecision(4) << A[i][j] << " ";
         }
         myfile << "\n";
     }
-
     myfile.close();
 }
-
 
 int main(int argc, char **argv) {
     if (argc != 4) {
@@ -314,52 +432,63 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
-    int N = std::atoi(argv[1]);
-    int TSTEPS = std::atoi(argv[2]);
+    int N = atoi(argv[1]);
+    int TSTEPS = atoi(argv[2]);
     std::string outfilename = argv[3];
 
-    // Allocate contiguous 1D arrays with proper alignment 
-    // Using aligned_alloc instead of allo to ensure 32-byte alignment
-    DATA_TYPE *A = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
-    DATA_TYPE *B = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
+    // Allocate a single contiguous 1D array, then use a pointer array to index it
+    DATA_TYPE *raw_A = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
+    DATA_TYPE *raw_B = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
 
-    // Initialize the arrays
+    DATA_TYPE **A = (DATA_TYPE **)malloc(N * sizeof(DATA_TYPE *));
+    DATA_TYPE **B = (DATA_TYPE **)malloc(N * sizeof(DATA_TYPE *));
+
+    #ifdef SINGLE_CORE
+    #pragma omp simd
+    #endif
+    for (int i = 0; i < N; ++i) {
+        A[i] = &raw_A[i * N];
+        B[i] = &raw_B[i * N];
+    }
+
+     // Initialize the arrays
     init_array(N, A, B);
 
     // Timing logic before computation
     auto start = get_time();
-#ifdef RISCV_BENCH
+
+    #ifdef RISCV_BENCH
     auto instr1 = get_inst_count();
     auto cycles1 = get_cycles_count();
-#endif
+    #endif
 
     // Execute the Jacobi kernel
     kernel_jacobi_2d(TSTEPS, N, A, B);
+    
 
-#ifdef RISCV_BENCH
+    #ifdef RISCV_BENCH
     // Record instruction and cycle counts for analysis
     auto instr2 = get_inst_count();
     auto cycles2 = get_cycles_count();
-#endif
-
+    #endif
+    
     // Timing logic after computation
     auto end = get_time();
     std::cout << "time: " << elapsed_time(start, end) << "\n";
 
-#ifdef RISCV_BENCH
-    std::cout << "NUMBER OF EXEC CYCLES: " << cycles2 - cycles1 << "\n";
-    std::cout << "NUMBER OF INSTRUCTIONS EXECUTED: " << instr2 - instr1 << "\n";
-#endif
+    #ifdef RISCV_BENCH
+        std::cout << "NUMBER OF EXEC CYCLES: " << cycles2 - cycles1 << "\n";
+        std::cout << "NUMBER OF INSTRUCTIONS EXECUTED: " << instr2 - instr1 << "\n";
+    #endif
 
-#ifdef RESULT_PRINT
-    output_printfile(N, A, outfilename);
-#endif
+    #ifdef RESULT_PRINT
+        output_printfile(N, A, outfilename);
+    #endif
 
-    // Be clean
-    std::free(A);
-    std::free(B);
+    free(A);
+    free(B);
+    free(raw_A);
+    free(raw_B);
 
     return 0;
 }
-
-
