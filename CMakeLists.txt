@@ -43,6 +43,7 @@ set(benchmarks
     src/canneal/cpp/canneal.cpp
     src/streamcluster/cpp/streamcluster.cpp
     src/swaptions/cpp/swaptions.cpp
+    src/TSVC/cpp/tsvc-old.cpp
 )
 
 if(ENABLE_SYCL)
