@@ -64,33 +64,39 @@ void init(int argc, char** argv)
 
     wall = new int[rows * cols];
     result = new int[cols];
+  
+
+    // wall = static_cast<int*>(malloc(cols * rows * sizeof(int)));
+    // result = static_cast<int*>(malloc(cols * sizeof(int)));
+
+
     
-    #ifdef SINGLE_CORE
-    #pragma omp simd
-    #endif
     #ifdef MULTI_CORE
     #pragma omp parallel for
     #endif
     for (int i = 0; i < rows; i++)
-    {
+    {   
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
         for (int j = 0; j < cols; j++)
         {
-            // wall[i*cols+j] = rand() % 10;
-            wall[i*cols+j] = 10;
+            wall[i*cols+j] = rand() % 10; 
+            // wall[i*cols+j] = i*j;
             
         }
     }
     
 #ifdef INPUT_PRINT
 
-    #ifdef SINGLE_CORE
-    #pragma omp simd
-    #endif
     #ifdef MULTI_CORE
     #pragma omp parallel for
     #endif
     for (int i = 0; i < rows; i++)
-    {
+    {   
+        #ifdef SINGLE_CORE
+         #pragma omp simd
+        #endif
         for (int j = 0; j < cols; j++)
         {
             printf("%d ",wall[i*cols+j]) ;
@@ -152,14 +158,15 @@ void run()
     
     auto start = get_time();
 
-    #ifdef SINGLE_CORE
-    #pragma omp simd
-    #endif
+  
     #ifdef MULTI_CORE
     #pragma omp parallel for
     #endif
     for (int j=0; j<NUM_RUNS; j++) {
         src = new int[cols];
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
         for (int x = 0; x < cols; x++){
             result[x] = wall[x];
         }
@@ -169,7 +176,9 @@ void run()
             temp = src;
             src = dst;
             dst = temp;
-            
+            #ifdef SINGLE_CORE
+            #pragma omp simd aligned(src,dst, wall: 32)
+            #endif
             for(int n = 0; n < cols; n++){
               min = src[n];
               if (n > 0)
