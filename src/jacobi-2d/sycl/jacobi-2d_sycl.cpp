@@ -35,7 +35,7 @@ static void init_array(int n, DATA_TYPE **A, DATA_TYPE **B) {
 static void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE **__restrict__ A,
                              DATA_TYPE **__restrict__ B) {
   int t, i, j;
-  sycl::queue q{sycl::gpu_selector_v};
+  sycl::queue q{};
   std::cout << "Device name: "
             << q.get_device().get_info<sycl::info::device::name>() << std::endl;
   {

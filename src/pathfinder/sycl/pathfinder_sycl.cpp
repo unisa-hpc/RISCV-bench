@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
 void run() {
   int *src, *dst, *temp;
   const int columns = cols;
-  sycl::queue q{sycl::gpu_selector_v};
+  sycl::queue q{};
   std::cout << "Device name: "
             << q.get_device().get_info<sycl::info::device::name>() << std::endl;
   auto start = get_time();

@@ -123,7 +123,7 @@ __always_inline int bs_thread(void *__restrict__ tid_ptr) {
   int start = tid * (numOptions / nThreads);
   int end = start + (numOptions / nThreads);
 
-  sycl::queue q{sycl::gpu_selector_v};
+  sycl::queue q{};
   std::cout << "Device name: "
             << q.get_device().get_info<sycl::info::device::name>() << std::endl;
 

@@ -1023,7 +1023,7 @@ void particleFilter(sycl::queue &q, int *I, int IszX, int IszY,
 int main(int argc, char *argv[])
 {
 
-  sycl::queue q{sycl::gpu_selector_v};
+  sycl::queue q{};
   std::cout << "Device name: "
             << q.get_device().get_info<sycl::info::device::name>() << std::endl;
 
