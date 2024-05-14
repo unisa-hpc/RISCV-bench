@@ -580,7 +580,7 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
 int main(int argc, char *argv[])
 {
 
-    char *usage = "openmp.out -x <dimX> -y <dimY> -z <Nfr> -np <Nparticles>";
+    const char *usage = "openmp.out -x <dimX> -y <dimY> -z <Nfr> -np <Nparticles>";
     // check number of arguments
     if (argc != 9)
     {
