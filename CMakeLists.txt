@@ -40,9 +40,9 @@ set(benchmarks
     src/particlefilter/cpp/particlefilter.cpp
 
     src/pathfinder/cpp/pathfinder.cpp
-    src/canneal/cpp/canneal.cpp
+    # src/canneal/cpp/canneal.cpp
     src/streamcluster/cpp/streamcluster.cpp
-    src/swaptions/cpp/swaptions.cpp
+    # src/swaptions/cpp/swaptions.cpp
     src/TSVC/cpp/tsvc-old.cpp
 )
 
