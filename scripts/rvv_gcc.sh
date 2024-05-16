@@ -10,6 +10,7 @@ is_auto_vect=$1
 is_single_core=$2
 is_multi_core=$3
 cxx_compiler=$4
+
 # Initialize the variable to hold the flag
 auto_vect_flag=""
 
@@ -33,8 +34,10 @@ fi
 cmake \
  -DCMAKE_CXX_COMPILER="${cxx_compiler}" \
  -DCMAKE_CXX_FLAGS="-O3 ${auto_vect_flag} ${openmp_flag} -march=rv64gcv --save-temps -static" \
+ -DCMAKE_CXX_FLAGS_RELEASE="-O3 ${auto_vect_flag} ${openmp_flag} -march=rv64gcv --save-temps -static" \
  -DRISCV_BENCH=ON \
  -DSINGLE_CORE=${is_single_core} \
  -DMULTI_CORE=${is_multi_core} \
  -DENABLE_FAST_EXP=0 \
+ -DCMAKE_BUILD_TYPE="Release" \
 ..
