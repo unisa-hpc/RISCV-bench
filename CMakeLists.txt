@@ -23,7 +23,7 @@ endif()
 include_directories(${CMAKE_SOURCE_DIR}/global)
 
 # option(ENABLED_TIME_EVENT_PROFILING "Enable time profiling with sycl event" OFF)
-option(RISCV_BENCH "Enable riscv" OFF)
+option(ENABLE_RISCV_BENCH "Enable riscv" OFF)
 
 option(SINGLE_CORE "Enable single core" OFF)
 option(MULTI_CORE "Enable multi core" OFF)
@@ -69,7 +69,7 @@ if(ENABLE_SYCL)
         file(GLOB HEADERS ${FILE_DIR}/*.h)
         add_executable(${target} ${SOURCES} ${HEADERS})
 
-        if(RISCV_BENCH)
+        if(ENABLE_RISCV_BENCH)
             target_compile_definitions(${target} PRIVATE RISCV_BENCH)
         endif()
 
