@@ -683,8 +683,6 @@ int main(int argc, char *argv[])
     cycles2 = get_cycles_count();
 #endif
     auto endParticleFilter = get_time();
-    printf("PARTICLE FILTER TOOK %f\n", elapsed_time(endVideoSequence, endParticleFilter));
-    printf("ENTIRE PROGRAM TOOK %f\n", elapsed_time(start, endParticleFilter));
     std::cout << "video_seq_time [µ]: " << video_sequence_time << std::endl;
     std::cout << "particel_filter_time [µ]: " << elapsed_time(endVideoSequence, endParticleFilter) << std::endl;
     std::cout << "total_time [µ]: " << elapsed_time(start, endParticleFilter)  << std::endl;
