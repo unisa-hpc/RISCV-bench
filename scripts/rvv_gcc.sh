@@ -1,8 +1,8 @@
 
 # Check if the script received an argument
-if [ $# -eq 4 ]; then
+if [ $# -ne 5 ]; then
   echo "Usage: $0 is_auto_vect:<0|1> omp_simd_enable:<0|1>  omp_parallel_for_enable:<0|1> path_to_gcc_compiler install_dir_path"
-  return   
+  exit   
 fi
 
 # Store the argument in a variable
@@ -20,7 +20,7 @@ elif [ "$is_auto_vect" -eq 0 ]; then
   auto_vect_flag="-fno-tree-vectorize -fopt-info-vec-all"
 else
   echo "Invalid input. Please enter 0 or 1."
-  return
+  exit
 fi
 openmp_flag=""
 if [ "$is_single_core" -eq 1 ] || [ "$is_multi_core" -eq 1 ]; then
