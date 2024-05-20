@@ -48,11 +48,11 @@ set(benchmarks
 
 if(ENABLE_SYCL)
     set(sycl_benchmarks
-        src/axpy/sycl/axpy_sycl.cpp
-        src/blackscholes/sycl/blackscholes_sycl.cpp
-        src/jacobi-2d/sycl/jacobi-2d_sycl.cpp
-        src/particlefilter/sycl/particlefilter_sycl.cpp
-        src/pathfinder/sycl/pathfinder_sycl.cpp
+        src/axpy/sycl/axpy.cpp
+        src/blackscholes/sycl/blackscholes.cpp
+        src/jacobi-2d/sycl/jacobi-2d.cpp
+        src/particlefilter/sycl/particlefilter.cpp
+        src/pathfinder/sycl/pathfinder.cpp
     )
 endif()
 

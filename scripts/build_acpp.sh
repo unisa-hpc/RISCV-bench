@@ -1,7 +1,7 @@
 # Check if the script received an argument
 if [ $# -ne 2 ]; then
   echo "Usage: $0 cxx_compiler:<path_to_sycl_compiler> install_dir:<path_to_install_dir>"
-  return   
+  exit   
 fi
 
 cxx_compiler=$1
