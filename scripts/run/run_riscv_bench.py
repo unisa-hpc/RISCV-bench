@@ -27,6 +27,7 @@ benchmarks = {
 
 for file in os.listdir(exe_folder):
     file_path=f'{exe_folder}{file}'
+    print(f'********** Executing benchmark {file} **********\n')
     for run in num_runs:
         # file containing the output of each single run
         log_file = f'{out_folder}/{file}/{file}_run{run}.log'
