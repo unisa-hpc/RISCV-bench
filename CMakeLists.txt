@@ -53,6 +53,8 @@ if(ENABLE_SYCL)
         src/jacobi-2d/sycl/jacobi-2d.cpp
         src/particlefilter/sycl/particlefilter.cpp
         src/pathfinder/sycl/pathfinder.cpp
+        src/streamcluster/sycl/streamcluster.cpp
+
     )
 endif()
 
