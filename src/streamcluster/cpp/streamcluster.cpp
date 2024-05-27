@@ -176,10 +176,10 @@ float pspeedy(Points *points, float z, long *kcenter, int pid, pthread_barrier_t
   long k2 = k1 + bsize;
   if( pid == nproc-1 ) k2 = points->num;
 
-  static double totalcost;
+  static float totalcost;
 
   static bool open = false;
-  static double* costs; //cost for each thread. 
+  static float* costs; //cost for each thread. 
   static int i;
 
 
@@ -199,7 +199,7 @@ float pspeedy(Points *points, float z, long *kcenter, int pid, pthread_barrier_t
 
   if( pid==0 )   {
     *kcenter = 1;
-    costs = (double*)malloc(sizeof(double)*nproc);
+    costs = (float*)malloc(sizeof(float)*nproc);
   }
 
 
@@ -252,7 +252,7 @@ float pspeedy(Points *points, float z, long *kcenter, int pid, pthread_barrier_t
   }
 
   open = false;
-  double mytotal = 0;
+  float mytotal = 0;
   for( int k = k1; k < k2; k++ )  {
     mytotal += points->p[k].cost;
   }
@@ -297,7 +297,7 @@ float pspeedy(Points *points, float z, long *kcenter, int pid, pthread_barrier_t
 
 
 
-double pgain(long x, Points *points, double z, long int *numcenters, int pid, pthread_barrier_t* barrier)
+float pgain(long x, Points *points, float z, long int *numcenters, int pid, pthread_barrier_t* barrier)
 {
   //  printf("pgain pthread %d begin\n",pid);
 
@@ -311,24 +311,24 @@ double pgain(long x, Points *points, double z, long int *numcenters, int pid, pt
   int i;
   int number_of_centers_to_close = 0;
 
-  static double *work_mem;
-  static double gl_cost_of_opening_x;
+  static float *work_mem;
+  static float gl_cost_of_opening_x;
   static int gl_number_of_centers_to_close;
 
   //each thread takes a block of working_mem.
   int stride = *numcenters+2;
   //make stride a multiple of CACHE_LINE
-  int cl = CACHE_LINE/sizeof(double);
+  int cl = CACHE_LINE/sizeof(float);
   if( stride % cl != 0 ) { 
     stride = cl * ( stride / cl + 1);
   }
   int K = stride -2 ; // K==*numcenters
   
   //my own cost of opening x
-  double cost_of_opening_x = 0;
+  float cost_of_opening_x = 0;
 
   if( pid==0 )    { 
-    work_mem = (double*) malloc(stride*(nproc+1)*sizeof(double));
+    work_mem = (float*) malloc(stride*(nproc+1)*sizeof(float));
     gl_cost_of_opening_x = 0;
     gl_number_of_centers_to_close = 0;
   }
@@ -389,14 +389,14 @@ double pgain(long x, Points *points, double z, long int *numcenters, int pid, pt
 
   //now we finish building the table. clear the working memory.
   memset(switch_membership + k1, 0, (k2-k1)*sizeof(bool));
-  memset(work_mem+pid*stride, 0, stride*sizeof(double));
-  if( pid== 0 ) memset(work_mem+nproc*stride,0,stride*sizeof(double));
+  memset(work_mem+pid*stride, 0, stride*sizeof(float));
+  if( pid== 0 ) memset(work_mem+nproc*stride,0,stride*sizeof(float));
 
   
   //my *lower* fields
-  double* lower = &work_mem[pid*stride];
+  float* lower = &work_mem[pid*stride];
   //global *lower* fields
-  double* gl_lower = &work_mem[nproc*stride];
+  float* gl_lower = &work_mem[nproc*stride];
 
 //printf("----------------------------------------------------\n");
 
@@ -449,7 +449,7 @@ double pgain(long x, Points *points, double z, long int *numcenters, int pid, pt
   #endif
   for ( int i = k1; i < k2; i++ ) {
     if( is_center[i] ) {
-      double low = z;
+      float low = z;
       //aggregate from all threads
       for( int p = 0; p < nproc; p++ ) {
   low += work_mem[center_table[i]+p*stride];
@@ -540,13 +540,13 @@ double pgain(long x, Points *points, double z, long int *numcenters, int pid, pt
 
 
  float pFL(Points *points, int *feasible, int numfeasible,
-    float z, long *k, double cost, long iter, float e, 
+    float z, long *k, float cost, long iter, float e, 
     int pid, pthread_barrier_t* barrier)
 {
 
   long i;
   long x;
-  double change;
+  float change;
   long numberOfPoints;
 
   change = cost;
@@ -582,8 +582,8 @@ int selectfeasible_fast(Points *points, int **feasible, int kmin, int pid, pthre
 
 {
   int numfeasible = points->num;
-  if (numfeasible > (ITER*kmin*log((double)kmin)))
-    numfeasible = (int)(ITER*kmin*log((double)kmin));
+  if (numfeasible > (ITER*kmin*log((float)kmin)))
+    numfeasible = (int)(ITER*kmin*log((float)kmin));
   *feasible = (int *)malloc(numfeasible*sizeof(int));
   
   float* accumweight;
@@ -680,16 +680,16 @@ float pkmedian(Points *points, long kmin, long kmax, long* kfinal,
          int pid, pthread_barrier_t* barrier )
 {
   int i;
-  double cost;
-  double lastcost;
-  double hiz, loz, z;
+  float cost;
+  float lastcost;
+  float hiz, loz, z;
 
   static long k;
   static int *feasible;
   static int numfeasible;
-  static double* hizs;
+  static float* hizs;
 
-  if( pid==0 ) hizs = (double*)calloc(nproc,sizeof(double));
+  if( pid==0 ) hizs = (float*)calloc(nproc,sizeof(float));
   hiz = loz = 0.0;
   long numberOfPoints = points->num;
   long ptDimension = points->dim;
@@ -702,7 +702,7 @@ float pkmedian(Points *points, long kmin, long kmax, long* kfinal,
 
 
 
-  double myhiz = 0;
+  float myhiz = 0;
 
   #ifdef SINGLE_CORE
   #pragma omp simd
@@ -787,7 +787,7 @@ float pkmedian(Points *points, long kmin, long kmax, long* kfinal,
     /* first get a rough estimate on the FL solution */
     lastcost = cost;
     cost = pFL(points, feasible, numfeasible,
-         z, &k, cost, (long)(ITER*kmax*log((double)kmax)), 0.1, pid, barrier);
+         z, &k, cost, (long)(ITER*kmax*log((float)kmax)), 0.1, pid, barrier);
 
     /* if number of centers seems good, try a more accurate FL */
     if (((k <= (1.1)*kmax)&&(k >= (0.9)*kmin))||
@@ -796,7 +796,7 @@ float pkmedian(Points *points, long kmin, long kmax, long* kfinal,
       /* may need to run a little longer here before halting without
    improvement */
       cost = pFL(points, feasible, numfeasible,
-     z, &k, cost, (long)(ITER*kmax*log((double)kmax)), 0.001, pid, barrier);
+     z, &k, cost, (long)(ITER*kmax*log((float)kmax)), 0.001, pid, barrier);
     }
 
     if (k > kmax) {
