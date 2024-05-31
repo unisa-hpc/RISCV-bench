@@ -224,25 +224,25 @@ float pspeedy(Points *points, float z, long *kcenter, int pid, pthread_barrier_t
     for(i = 1; i < points->num; i++ )  {
       bool to_open = ((float)lrand48()/(float)INT_MAX)<(points->p[i].cost/z);
       if( to_open )  {
-  (*kcenter)++;
+        (*kcenter)++;
 
-  open = true;
+        open = true;
 
-  #ifdef SINGLE_CORE
-  #pragma omp simd
-  #endif
-  #ifdef MULTI_CORE
-  #pragma omp parallel for
-  #endif
-  for( int k = k1; k < k2; k++ )  {
-    float distance = dist(points->p[i],points->p[k],points->dim );
-    if( distance*points->p[k].weight < points->p[k].cost )  {
-      points->p[k].cost = distance * points->p[k].weight;
-      points->p[k].assign=i;
-    }
-  }
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for
+        #endif
+        for( int k = k1; k < k2; k++ )  {
+          float distance = dist(points->p[i],points->p[k],points->dim );
+          if( distance*points->p[k].weight < points->p[k].cost )  {
+            points->p[k].cost = distance * points->p[k].weight;
+            points->p[k].assign=i;
+          }
+        }
 
-  open = false;
+        open = false;
 
       }
     }
@@ -260,14 +260,14 @@ float pspeedy(Points *points, float z, long *kcenter, int pid, pthread_barrier_t
 
   // aggregate costs from each thread
   if( pid == 0 )
-    {
-      totalcost=z*(*kcenter);
-      for( int i = 0; i < nproc; i++ )
   {
-    totalcost += costs[i];
-  } 
-      free(costs);
-    }
+    totalcost=z*(*kcenter);
+    for( int i = 0; i < nproc; i++ )
+    {
+      totalcost += costs[i];
+    } 
+    free(costs);
+  }
 
 
   return(totalcost);
@@ -561,12 +561,12 @@ float pgain(long x, Points *points, float z, long int *numcenters, int pid, pthr
       intshuffle(feasible, numfeasible);
     }
 
-    #ifdef SINGLE_CORE
-    #pragma omp simd
-    #endif
-    #ifdef MULTI_CORE
-    #pragma omp parallel for
-    #endif
+    // #ifdef SINGLE_CORE
+    // #pragma omp simd
+    // #endif
+    // #ifdef MULTI_CORE
+    // #pragma omp parallel for
+    // #endif
     for (i=0;i<iter;i++) {
       x = i%numfeasible;
       change += pgain(feasible[x], points, z, k, pid, barrier);
@@ -790,12 +790,10 @@ float pkmedian(Points *points, long kmin, long kmax, long* kfinal,
          z, &k, cost, (long)(ITER*kmax*log((float)kmax)), 0.1, pid, barrier);
 
     /* if number of centers seems good, try a more accurate FL */
-    if (((k <= (1.1)*kmax)&&(k >= (0.9)*kmin))||
-  ((k <= kmax+2)&&(k >= kmin-2))) {
+    if (((k <= (1.1)*kmax)&&(k >= (0.9)*kmin)) || ((k <= kmax+2)&&(k >= kmin-2))) {
 
-      /* may need to run a little longer here before halting without
-   improvement */
-      cost = pFL(points, feasible, numfeasible,
+      /* may need to run a little longer here before halting without improvement */
+     cost = pFL(points, feasible, numfeasible,
      z, &k, cost, (long)(ITER*kmax*log((float)kmax)), 0.001, pid, barrier);
     }
 
@@ -815,16 +813,15 @@ float pkmedian(Points *points, long kmin, long kmax, long* kfinal,
     /* if k is good, return the result */
     /* if we're stuck, just give up and return what we have */
     if (((k <= kmax)&&(k >= kmin))||((loz >= (0.999)*hiz)) )
-      { 
-  break;
-      }
+    { 
+        break;
+    }
 
   }
 
   //clean up...
   if( pid==0 ) {
     free(feasible); 
-    free(hizs);
     *kfinal = k;
   }
 
@@ -982,7 +979,7 @@ public:
     size_t count = 0;
     for( int i = 0; i < num && n > 0; i++ ) {
       for( int k = 0; k < dim; k++ ) {
-  dest[i*dim + k] = lrand48()/(float)INT_MAX;
+        dest[i*dim + k] = lrand48()/(float)INT_MAX;
       }
       n--;
       count++;
@@ -1100,7 +1097,8 @@ void streamCluster( PStream* stream,
     if( stream->ferror() || numRead < (unsigned int)chunksize && !stream->feof() ) {
       fprintf(stderr, "error reading data!\n");
       exit(1);
-    }
+    }    
+    
 
     points.num = numRead;
     for( int i = 0; i < points.num; i++ ) {
