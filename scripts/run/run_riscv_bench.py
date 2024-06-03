@@ -28,9 +28,10 @@ benchmarks = {
 for file in os.listdir(exe_folder):
     file_path=f'{exe_folder}{file}'
     print(f'********** Executing benchmark {file} **********\n')
-    for run in num_runs:
+    for run in range(0,int(num_runs)):
         # file containing the output of each single run
         log_file = f'{out_folder}/{file}/{file}_run{run}.log'
+        
         os.makedirs(os.path.dirname(log_file), exist_ok=True)
         
         # each application has differnt input paramters separated by a space 
@@ -41,6 +42,6 @@ for file in os.listdir(exe_folder):
             print(arg)
             command.append(arg)
         # save the output in the log file
-        with open(log_file, 'w+') as log:
+        with open(log_file, 'a+') as log:
             # execute program
             result = subprocess.run(command, stdout=log)
