@@ -933,7 +933,7 @@ int main(int argc, char **argv)
   double sc_start = gettime();
   streamCluster(stream, kmin, kmax, dim, chunksize, clustersize, outfilename );
   double sc_end = gettime();
-  printf("Streamcluster time = %lf (s)\n", sc_end-sc_start);
+  std::cout << "ref_time [µ]: ", (sc_end-sc_start)/1000000 << std::endl;
 
 #ifdef ENABLE_PARSEC_HOOKS
   __parsec_roi_end();
