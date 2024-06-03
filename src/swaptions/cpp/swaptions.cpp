@@ -249,7 +249,7 @@ int main(int argc, char *argv[])
     printf("-CSR   NUMBER OF INSTRUCTIONS EXECUTED :%lu\n", instr2 - instr1);
 #endif
     auto end = get_time();
-    std::cout << "total_time [µ]: " << elapsed_time(start, end) << std::endl;
+    std::cout << "ref_time [µ]: " << elapsed_time(start, end) << std::endl;
 
 
 //#endif

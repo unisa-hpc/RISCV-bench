@@ -1223,7 +1223,7 @@ int main(int argc, char **argv)
     #endif
     auto end_stream_cluster = get_time();
     float stream_cluster_time = elapsed_time(start_stream_cluster, end_stream_cluster);
-    std::cout << "stream_cluster_time [µ]: " << stream_cluster_time << std::endl;
+    std::cout << "ref_time [µ]: " << stream_cluster_time << std::endl;
 
 
   delete stream;
