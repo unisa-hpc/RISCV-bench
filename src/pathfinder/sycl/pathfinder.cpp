@@ -140,7 +140,7 @@ void run() {
         // sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
         cgh.parallel_for(
             sycl ::range<1>{static_cast<size_t>(cols)},
-            [=](sycl::id<1> idx) { dst_dev[idx] = wall_dev[idx]; });
+            [dst_dev, wall_dev](sycl::id<1> idx) { dst_dev[idx] = wall_dev[idx]; });
       }).wait(); // end submit
     // for (int x = 0; x < cols; x++){
     //     result[x] = wall[x];
@@ -167,7 +167,7 @@ void run() {
 
           // sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
           cgh.parallel_for(
-              sycl ::range<1>{static_cast<size_t>(cols)}, [=](sycl::id<1> idx) {
+              sycl ::range<1>{static_cast<size_t>(cols)}, [src_dev, dst_dev, columns, wall_dev, t](sycl::id<1> idx) {
                 int min = src_dev[idx];
                 if (idx > 0)
                   min = MIN(min, src_dev[idx - 1]);
