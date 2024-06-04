@@ -203,7 +203,7 @@ __always_inline int bs_thread(void *__restrict__ tid_ptr)
 
   for (j = 0; j < NUM_RUNS; j++)
   {
-#ifdef ENABLE_OPENMP
+#ifdef MULTI_CORE
 #pragma omp parallel for private(i, price, priceDelta)
     for (i = 0; i < numOptions; i++)
     {
