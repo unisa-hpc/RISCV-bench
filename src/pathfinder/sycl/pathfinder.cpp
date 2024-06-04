@@ -128,22 +128,21 @@ void run() {
 
   for (int j = 0; j < NUM_RUNS; j++) {
     src = new int[cols];
-    {
-      sycl::buffer<int, 1> result_buf{
-          result, sycl::range<1>{static_cast<size_t>(cols)}};
-      sycl::buffer<int, 1> wall_buf{
-          wall, sycl::range<1>{static_cast<size_t>(rows * cols)}};
-      q.submit([&](sycl::handler &cgh) {
-        sycl::accessor result_acc{result_buf, cgh, sycl::write_only};
-        sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
-        cgh.parallel_for(
-            sycl ::range<1>{static_cast<size_t>(cols)},
-            [=](sycl::id<1> idx) { result_acc[idx] = wall_acc[idx]; });
-      }); // end submit
+    
+      // sycl::buffer<int, 1> result_buf{
+      //     result, sycl::range<1>{static_cast<size_t>(cols)}};
+      // sycl::buffer<int, 1> wall_buf{
+      //     wall, sycl::range<1>{static_cast<size_t>(rows * cols)}};
+      // q.submit([&](sycl::handler &cgh) {
+      //   sycl::accessor result_acc{result_buf, cgh, sycl::write_only};
+      //   sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
+      //   cgh.parallel_for(
+      //       sycl ::range<1>{static_cast<size_t>(cols)},
+      //       [=](sycl::id<1> idx) { result_acc[idx] = wall_acc[idx]; });
+      // }).wait(); // end submit
+    for (int x = 0; x < cols; x++){
+        result[x] = wall[x];
     }
-    // for (int x = 0; x < cols; x++){
-    //     result[x] = wall[x];
-    // }
 
     dst = result;
 
