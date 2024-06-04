@@ -31,7 +31,7 @@ using namespace std;
 #define MAXNAMESIZE 1024 // max filename length
 #define M_SEED 9
 #define MAX_WEIGHT 10
-#define NUM_RUNS 100
+#define NUM_RUNS 1
 
 int rows, cols;
 int* wall;
@@ -159,19 +159,23 @@ void run()
     auto start = get_time();
 
   
-    #ifdef MULTI_CORE
-    #pragma omp parallel for
-    #endif
+   
     for (int j=0; j<NUM_RUNS; j++) {
         src = new int[cols];
         #ifdef SINGLE_CORE
         #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+            #pragma omp parallel for
         #endif
         for (int x = 0; x < cols; x++){
             result[x] = wall[x];
         }
 
         dst = result;
+        #ifdef MULTI_CORE
+            #pragma omp parallel for
+        #endif
         for (int t = 0; t < rows-1; t++) {
             temp = src;
             src = dst;
