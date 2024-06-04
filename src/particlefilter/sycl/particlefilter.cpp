@@ -1134,7 +1134,7 @@ int main(int argc, char *argv[])
   std::cout << "video_seq_time [µ]: " << video_sequence_time << std::endl;
   std::cout << "particel_filter_time [µ]: "
             << elapsed_time(endVideoSequence, endParticleFilter) << std::endl;
-  std::cout << "total_time [µ]: " << elapsed_time(start, endParticleFilter)
+  std::cout << "ref_time [µ]: " << elapsed_time(start, endParticleFilter)
             << std::endl;
 
 #ifdef RISCV_BENCH
