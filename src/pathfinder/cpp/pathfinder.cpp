@@ -165,9 +165,9 @@ void run()
         #ifdef SINGLE_CORE
         #pragma omp simd
         #endif
-        #ifdef MULTI_CORE
-            #pragma omp parallel for
-        #endif
+        // #ifdef MULTI_CORE
+        //     #pragma omp parallel for
+        // #endif
         for (int x = 0; x < cols; x++){
             result[x] = wall[x];
         }
