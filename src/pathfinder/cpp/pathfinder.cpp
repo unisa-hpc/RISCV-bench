@@ -173,15 +173,18 @@ void run()
         }
 
         dst = result;
-        #ifdef MULTI_CORE
-            #pragma omp parallel for
-        #endif
+        // #ifdef MULTI_CORE
+        //     #pragma omp parallel for
+        // #endif
         for (int t = 0; t < rows-1; t++) {
             temp = src;
             src = dst;
             dst = temp;
             #ifdef SINGLE_CORE
             #pragma omp simd aligned(src,dst, wall: 32)
+            #endif
+            #ifdef MULTI_CORE
+                #pragma omp parallel for private(min)
             #endif
             for(int n = 0; n < cols; n++){
               min = src[n];
