@@ -145,34 +145,40 @@ void run() {
     }
 
     dst = result;
+    auto src_dev = sycl::malloc_device<int>(static_cast<size_t>(cols), q);
+    auto dst_dev = sycl::malloc_device<int>(static_cast<size_t>(cols), q);
+    auto wall_dev = sycl::malloc_device<int>(static_cast<size_t>(rows*cols), q);
+    q.copy(src, src_dev, static_cast<size_t>(cols));
+    q.copy(dst, dst_dev, static_cast<size_t>(cols));
+    q.copy(wall, wall_dev, static_cast<size_t>(rows*cols));
 
+    // sycl::buffer<int, 1> src_buf{src,
+    //                                  sycl::range<1>{static_cast<size_t>(cols)}};
+    // sycl::buffer<int, 1> dst_buf{dst,
+    //                               sycl::range<1>{static_cast<size_t>(cols)}};
+    // sycl::buffer<int, 1> wall_buf{
+    //     wall, sycl::range<1>{static_cast<size_t>(rows * cols)}};
     for (int t = 0; t < rows - 1; t++) {
-      temp = src;
-      src = dst;
-      dst = temp;
-      {
-        sycl::buffer<int, 1> src_buf{src,
-                                     sycl::range<1>{static_cast<size_t>(cols)}};
-        sycl::buffer<int, 1> dst_buf{dst,
-                                     sycl::range<1>{static_cast<size_t>(cols)}};
-        sycl::buffer<int, 1> wall_buf{
-            wall, sycl::range<1>{static_cast<size_t>(rows * cols)}};
+      // temp = src_dev;
+      // src_dev = dst_dev;
+      // dst_dev = temp;
+      std::swap(src_dev, dst_dev);
+      //TODO: usare USM 
         q.submit([&](sycl::handler &cgh) {
-          sycl::accessor src_acc{src_buf, cgh, sycl::read_only};
-          sycl::accessor dst_acc{dst_buf, cgh, sycl::write_only};
+          // sycl::accessor src_acc{src_buf, cgh, sycl::read_only};
+          // sycl::accessor dst_acc{dst_buf, cgh, sycl::write_only};
 
-          sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
+          // sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
           cgh.parallel_for(
               sycl ::range<1>{static_cast<size_t>(cols)}, [=](sycl::id<1> idx) {
-                int min = src_acc[idx];
+                int min = src_dev[idx];
                 if (idx > 0)
-                  min = MIN(min, src_acc[idx - 1]);
+                  min = MIN(min, src_dev[idx - 1]);
                 if (idx < columns - 1)
-                  min = MIN(min, src_acc[idx + 1]);
-                dst_acc[idx] = wall_acc[(t + 1) * columns + idx] + min;
+                  min = MIN(min, src_dev[idx + 1]);
+                dst_dev[idx] = wall_dev[(t + 1) * columns + idx] + min;
               });
-        }); // end submit
-      }
+        }).wait(); // end submit
     }
   }
 
