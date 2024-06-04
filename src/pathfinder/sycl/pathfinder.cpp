@@ -127,32 +127,29 @@ void run() {
   auto start = get_time();
 
   for (int j = 0; j < NUM_RUNS; j++) {
-    src = new int[cols];
-    
+      src = new int[cols];
+      auto dst_dev = sycl::malloc_device<int>(static_cast<size_t>(cols), q);
+      auto wall_dev = sycl::malloc_device<int>(static_cast<size_t>(rows*cols), q);
+      q.copy(wall, wall_dev, static_cast<size_t>(rows*cols));
       // sycl::buffer<int, 1> result_buf{
       //     result, sycl::range<1>{static_cast<size_t>(cols)}};
       // sycl::buffer<int, 1> wall_buf{
       //     wall, sycl::range<1>{static_cast<size_t>(rows * cols)}};
-      // q.submit([&](sycl::handler &cgh) {
-      //   sycl::accessor result_acc{result_buf, cgh, sycl::write_only};
-      //   sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
-      //   cgh.parallel_for(
-      //       sycl ::range<1>{static_cast<size_t>(cols)},
-      //       [=](sycl::id<1> idx) { result_acc[idx] = wall_acc[idx]; });
-      // }).wait(); // end submit
-    for (int x = 0; x < cols; x++){
-        result[x] = wall[x];
-    }
+      q.submit([&](sycl::handler &cgh) {
+        // sycl::accessor result_acc{result_buf, cgh, sycl::write_only};
+        // sycl::accessor wall_acc{wall_buf, cgh, sycl::read_only};
+        cgh.parallel_for(
+            sycl ::range<1>{static_cast<size_t>(cols)},
+            [=](sycl::id<1> idx) { dst_dev[idx] = wall_dev[idx]; });
+      }).wait(); // end submit
+    // for (int x = 0; x < cols; x++){
+    //     result[x] = wall[x];
+    // }
 
-    dst = result;
+    // dst = result;
     auto src_dev = sycl::malloc_device<int>(static_cast<size_t>(cols), q);
-    auto dst_dev = sycl::malloc_device<int>(static_cast<size_t>(cols), q);
-    auto wall_dev = sycl::malloc_device<int>(static_cast<size_t>(rows*cols), q);
-    q.copy(src, src_dev, static_cast<size_t>(cols));
-    q.copy(dst, dst_dev, static_cast<size_t>(cols));
-    q.copy(wall, wall_dev, static_cast<size_t>(rows*cols));
-
-    // sycl::buffer<int, 1> src_buf{src,
+   
+    // sycl::buffer<int, cat /1> src_buf{src,
     //                                  sycl::range<1>{static_cast<size_t>(cols)}};
     // sycl::buffer<int, 1> dst_buf{dst,
     //                               sycl::range<1>{static_cast<size_t>(cols)}};
@@ -180,6 +177,7 @@ void run() {
               });
         }).wait(); // end submit
     }
+    q.copy(dst_dev, dst, static_cast<size_t>(cols));
   }
 
   auto end = get_time();
