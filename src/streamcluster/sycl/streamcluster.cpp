@@ -29,7 +29,7 @@
 #endif
 
 #include "streamcluster_cl.h"
-
+#include "timer.hpp"
 using namespace std;
 
 #define MAXNAMESIZE 1024   // max filename length
@@ -930,10 +930,10 @@ int main(int argc, char **argv)
   cnt_speedy = 0;
 #endif
 
-  double sc_start = gettime();
+  auto sc_start = get_time();
   streamCluster(stream, kmin, kmax, dim, chunksize, clustersize, outfilename );
-  double sc_end = gettime();
-  std::cout << "ref_time [µ]: " << (sc_end-sc_start)/1000000 << std::endl;
+  auto sc_end = get_time();
+  std::cout << "ref_time [µ]: " << elapsed_time(sc_start, sc_end)/1000000 << std::endl;
 
 #ifdef ENABLE_PARSEC_HOOKS
   __parsec_roi_end();

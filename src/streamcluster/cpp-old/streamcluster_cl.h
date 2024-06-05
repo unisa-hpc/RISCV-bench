@@ -30,12 +30,6 @@ float *gl_lower;
 Point_Struct *p_h;
 
 
-// device memory
-float *work_mem_d;
-float *coord_d;
-int   *center_table_d;
-char  *switch_membership_d;
-Point_Struct *p_d;
 
 static int c;      // counters
 
@@ -85,21 +79,14 @@ float pgain( long x, Points *points, float z, long int *numcenters,
       double t4 = gettime();
       *serial += t4 - t3;
 #endif
-      // TODO: removed device allocation 
-      // work_mem_d = sycl::malloc_device<float>((kmax+1) * num, q);
-      // center_table_d = sycl::malloc_device<int> (num, q);
-      // switch_membership_d = sycl::malloc_device<char>(num, q);
-      // p_d = sycl::malloc_device<Point_Struct>(num, q);
-      // coord_d = sycl::malloc_device<float> (dim * num, q);
+     
 
 #ifdef PROFILE_TMP
       double t5 = gettime();
       *gpu_malloc += t5 - t4;
 #endif
 
-      // // copy coordinate to device memory
-      // q.memcpy(coord_d, coord_h, sizeof(float)*num*dim);
-
+     
 #ifdef PROFILE_TMP
       q.wait();
       double t6 = gettime();
@@ -124,10 +111,7 @@ float pgain( long x, Points *points, float z, long int *numcenters,
 #ifdef PROFILE_TMP
     double t7 = gettime();
 #endif
-    // /***** memory transfer from host to device *****/
-    // q.memcpy(center_table_d, center_table, sizeof(int)*num);
-    // q.memcpy(p_d, p_h, sizeof(Point_Struct)*num);
-
+   
 #ifdef PROFILE_TMP
     q.wait();
     double t8 = gettime();
@@ -142,16 +126,14 @@ float pgain( long x, Points *points, float z, long int *numcenters,
     double t9 = gettime();
 #endif
 
-    // q.memset(switch_membership_d, 0, num * sizeof(char));
-    // q.memset(work_mem_d, 0, num*(K+1)*sizeof(float));
-
+  
     int work_group_size = THREADS_PER_BLOCK;
     int work_items = num;
     for(int j = 0; j < num;j++){
        // cost between this point and point[x]: euclidean distance multiplied by weight
       float x_cost = 0.0;
       for(int i=0; i<dim; i++)
-        x_cost += (coord_h[(i*num)+j]-coord_h[i*num + x]) * (coord_d[(i*num)+j]-coord_d[i*num + x]);
+        x_cost += (coord_h[(i*num)+j]-coord_h[i*num + x]) * (coord_h[(i*num)+j]-coord_h[i*num + x]);
       x_cost = x_cost * p_h[j].weight;
 
         float current_cost = p_h[j].cost;
@@ -170,23 +152,7 @@ float pgain( long x, Points *points, float z, long int *numcenters,
           work_mem_h[addr_2] += current_cost - x_cost;
         }
     }
-    // //process situations that work_items cannot be divided by work_group_size
-    // if(work_items%work_group_size != 0)
-    //   work_items = work_items + (work_group_size-(work_items%work_group_size));
-
-    // q.submit([&](sycl::handler& cgh) {
-    //   auto work_mem_d_acc = work_mem_d;
-    //   auto coord_d_acc = coord_d;
-    //   auto center_table_d_acc = center_table_d;
-    //   auto switch_membership_d_acc = switch_membership_d;
-    //   auto p_d_acc = p_d;
-    //   sycl::local_accessor <float, 1> coord_s_acc (sycl::range<1>(smSize), cgh);
-    //   cgh.parallel_for<class kernel_pgain>(
-    //     sycl::nd_range<1>(sycl::range<1>(work_items),
-    //                       sycl::range<1>(work_group_size)), [=] (sycl::nd_item<1> item) {
-    //       #include "kernel.sycl"
-    //   });
-    // });
+    
 
 #ifdef PROFILE_TMP
     q.wait();
@@ -194,10 +160,7 @@ float pgain( long x, Points *points, float z, long int *numcenters,
     *kernel_time += t10 - t9;
 #endif
 
-    /***** copy back to host for CPU side work *****/
-    // q.memcpy(switch_membership, switch_membership_d, num * sizeof(char));
-    // q.memcpy(work_mem_h, work_mem_d, num*(K+1) * sizeof(float));
-    // q.wait();
+    
 
 #ifdef PROFILE_TMP
     double t11 = gettime();

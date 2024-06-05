@@ -85,7 +85,7 @@ public:
     size_t count = 0;
     for( int i = 0; i < num && n > 0; i++ ) {
       for( int k = 0; k < dim; k++ ) {
-	dest[i*dim + k] = lrand48()/(float)INT_MAX;
+	      dest[i*dim + k] = lrand48()/(float)INT_MAX;
       }
       n--;
       count++;
