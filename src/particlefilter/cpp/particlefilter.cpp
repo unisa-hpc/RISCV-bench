@@ -68,7 +68,7 @@ void setIf(int testValue, int newValue, int *array3D, int *dimX, int *dimY, int 
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for collapse(3)
     #endif
     for (x = 0; x < *dimX; x++)
     {
@@ -108,7 +108,7 @@ void addNoise(int *array3D, int *dimX, int *dimY, int *dimZ, int *seed)
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for collapse(3)
     #endif
     for (x = 0; x < *dimX; x++)
     {
@@ -134,7 +134,7 @@ void strelDisk(int *disk, int radius)
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for collapse(2)
     #endif
     for (x = 0; x < diameter; x++)
     {
@@ -181,7 +181,7 @@ void imdilate_disk(int *matrix, int dimX, int dimY, int dimZ, int error, int *ne
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for collapse(3)
     #endif
     for (z = 0; z < dimZ; z++)
     {
@@ -259,7 +259,7 @@ void videoSequence(int *I, int IszX, int IszY, int Nfr, int *seed)
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for collapse(3)
     #endif
     for (x = 0; x < IszX; x++)
     {
@@ -370,11 +370,11 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for private(x,y) reduction(+:countOnes)
     #endif
-    for (x = 0; x < diameter; x++)
+    for (int x = 0; x < diameter; x++)
     {
-        for (y = 0; y < diameter; y++)
+        for (int y = 0; y < diameter; y++)
         {
             if (disk[x * diameter + y] == 1)
                 countOnes++;
@@ -392,12 +392,11 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
 
     // initial weights are all equal (1/Nparticles)
     float *weights = (float *)malloc(sizeof(float) * Nparticles);
-    // #pragma omp parallel for shared(weights, Nparticles) private(x)
     #ifdef SINGLE_CORE
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for shared(weights, Nparticles) private(x)
     #endif
     for (x = 0; x < Nparticles; x++)
     {
@@ -416,12 +415,11 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
     float *CDF = (float *)malloc(sizeof(float) * Nparticles);
     float *u = (float *)malloc(sizeof(float) * Nparticles);
     int *ind = (int *)malloc(sizeof(int) * countOnes * Nparticles);
-    // #pragma omp parallel for shared(arrayX, arrayY, xe, ye) private(x)
     #ifdef SINGLE_CORE
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for
+    #pragma omp parallel for shared(arrayX, arrayY, xe, ye) private(x)
     #endif
     for (x = 0; x < Nparticles; x++)
     {
@@ -432,19 +430,24 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
 
     auto set_arrays_time = elapsed_time(get_weights, get_time());
     int indX, indY;
-    #ifdef SINGLE_CORE
-    #pragma omp simd
-    #endif
-    #ifdef MULTI_CORE
-    #pragma omp parallel for
-    #endif
+    // #ifdef SINGLE_CORE
+    // #pragma omp simd
+    // #endif
+    // #ifdef MULTI_CORE
+    // #pragma omp parallel for
+    // #endif
     for (k = 1; k < Nfr; k++)
     {
         auto set_arrays = get_time();
         // apply motion model
         // draws sample from motion model (random walk). The only prior information
         // is that the object moves 2x as fast as in the y direction
-        // #pragma omp parallel for shared(arrayX, arrayY, Nparticles, seed) private(x)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(arrayX, arrayY, Nparticles, seed) private(x)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             arrayX[x] += 1 + 5 * randn(seed, x);
@@ -453,7 +456,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         auto error = get_time();
         auto error_set_time = elapsed_time(set_arrays, error);
         // particle filter likelihood
-        // #pragma omp parallel for shared(likelihood, I, arrayX, arrayY, objxy, ind) private(x, y, indX, indY)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(likelihood, I, arrayX, arrayY, objxy, ind) private(x, y, indX, indY)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             // compute the likelihood: remember our assumption is that you know
@@ -478,7 +486,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         auto time_get_likelihoods = elapsed_time(error, likelihood_time);
         // update & normalize weights
         // using equation (63) of Arulampalam Tutorial
-        // #pragma omp parallel for shared(Nparticles, weights, likelihood) private(x)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(Nparticles, weights, likelihood) private(x)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             weights[x] = weights[x] * EXP(likelihood[x]);
@@ -486,14 +499,24 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         auto exponential = get_time();
         auto exp_time = elapsed_time(likelihood_time, exponential);
         float sumWeights = 0;
-        // #pragma omp parallel for private(x) reduction(+:sumWeights)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for private(x) reduction(+:sumWeights)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             sumWeights += weights[x];
         }
         auto sum_time = get_time();
         auto sum_weight_time = elapsed_time(exponential, sum_time);
-        // #pragma omp parallel for shared(sumWeights, weights) private(x)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(sumWeights, weights) private(x)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             weights[x] = weights[x] / sumWeights;
@@ -503,7 +526,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         xe = 0;
         ye = 0;
         // estimate the object location by expected values
-        // #pragma omp parallel for private(x) reduction(+:xe, ye)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for private(x) reduction(+:xe, ye)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             xe += arrayX[x] * weights[x];
@@ -529,7 +557,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         auto cum_sum = get_time();
         auto cum_sum_time = elapsed_time(move_time, cum_sum);
         float u1 = (1 / ((float)(Nparticles))) * randu(seed, 0);
-        // #pragma omp parallel for shared(u, u1, Nparticles) private(x)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(u, u1, Nparticles) private(x)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             u[x] = u1 + x / ((float)(Nparticles));
@@ -538,7 +571,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         auto calc_u_time = elapsed_time(cum_sum, u_time);
         int j, i;
 
-        // #pragma omp parallel for shared(CDF, Nparticles, xj, yj, u, arrayX, arrayY) private(i, j)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(CDF, Nparticles, xj, yj, u, arrayX, arrayY) private(i, j)
+        #endif
         for (j = 0; j < Nparticles; j++)
         {
             i = findIndex(CDF, Nparticles, u[j]);
@@ -553,7 +591,12 @@ void particleFilter(int *__restrict__ I, int IszX, int IszY, int Nfr, int *__res
         auto xyj_time = get_time();
         auto x_y_array_time = elapsed_time(u_time, xyj_time);
 
-        // #pragma omp parallel for shared(weights, Nparticles) private(x)
+        #ifdef SINGLE_CORE
+        #pragma omp simd
+        #endif
+        #ifdef MULTI_CORE
+        #pragma omp parallel for shared(weights, Nparticles) private(x)
+        #endif
         for (x = 0; x < Nparticles; x++)
         {
             // reassign arrayX and arrayY
