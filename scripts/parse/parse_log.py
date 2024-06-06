@@ -15,10 +15,9 @@ def parse_file(filepath):
     """Parse the file to extract the run time."""
     with open(filepath, 'r') as file:
         content = file.read()
-        match = re.search(r'ref_time \[µ\]: (\d+)', content)
+        match = re.search(r'ref_time \[µ\]: ([\deE\+\-\.]+)', content)
         if match:
-            print(match.group(1))
-            return int(match.group(1))
+            return float(match.group(1))/1000 
     return None
 
 def extract_version(version_name):
@@ -52,6 +51,8 @@ def process_files(directory):
                             if key not in benchmarks:
                                 benchmarks[key] = []
                             benchmarks[key].append(run_time)
+                        else:
+                            print(bench_name)
 
     return benchmarks
 
@@ -80,7 +81,7 @@ def main(directory, output_file):
 if __name__ == '__main__':
     if(len(sys.argv) != 3):
         print("Usage: <input_dir> <output_dir>")
-
+        exit()
     input_dir = sys.argv[1]  # Replace with your directory path
     output_dir = sys.argv[2]
     output_csv = f'{output_dir}/benchmark_results.csv'
