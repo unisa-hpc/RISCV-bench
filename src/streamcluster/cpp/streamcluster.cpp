@@ -35,7 +35,7 @@
 #endif
 #include "timer.hpp"
 
-
+#define ALIGNMENT 32
 
 using namespace std;
 
@@ -108,15 +108,15 @@ void shuffle(Points *points)
 {
   long i, j;
   Point temp;
-
+  const int num = points->num;
   #ifdef SINGLE_CORE
   #pragma omp simd
   #endif
   #ifdef MULTI_CORE
   #pragma omp parallel for
   #endif
-  for (i=0;i<points->num-1;i++) {
-    j=(lrand48()%(points->num - i)) + i;
+  for (i=0;i<num-1;i++) {
+    j=(lrand48()%(num - i)) + i;
     temp = points->p[i];
     points->p[i] = points->p[j];
     points->p[j] = temp;
@@ -328,7 +328,7 @@ float pgain(long x, Points *points, float z, long int *numcenters, int pid, pthr
   float cost_of_opening_x = 0;
 
   if( pid==0 )    { 
-    work_mem = (float*) malloc(stride*(nproc+1)*sizeof(float));
+    work_mem = (float*) aligned_alloc(ALIGNMENT, stride*(nproc+1)*sizeof(float));
     gl_cost_of_opening_x = 0;
     gl_number_of_centers_to_close = 0;
   }
@@ -452,16 +452,15 @@ float pgain(long x, Points *points, float z, long int *numcenters, int pid, pthr
       float low = z;
       //aggregate from all threads
       for( int p = 0; p < nproc; p++ ) {
-  low += work_mem[center_table[i]+p*stride];
+        low += work_mem[center_table[i]+p*stride];
       }
       gl_lower[center_table[i]] = low;
-      if ( low > 0 ) {
-  // i is a median, and
-  // if we were to open x (which we still may not) we'd close i
-
-  // note, we'll ignore the following quantity unless we do open x
-  ++number_of_centers_to_close;  
-  cost_of_opening_x -= low;
+      if ( low > 0.f ) {
+        // i is a median, and
+        // if we were to open x (which we still may not) we'd close i
+        // note, we'll ignore the following quantity unless we do open x
+        ++number_of_centers_to_close;  
+        cost_of_opening_x -= low;
       }
     }
   }
@@ -498,7 +497,7 @@ float pgain(long x, Points *points, float z, long int *numcenters, int pid, pthr
     }
     for( int i = k1; i < k2; i++ ) {
       if( is_center[i] && gl_lower[center_table[i]] > 0 ) {
-  is_center[i] = false;
+        is_center[i] = false;
       }
     }
     if( x >= k1 && x < k2 ) {
@@ -1054,9 +1053,9 @@ void streamCluster( PStream* stream,
 {
 
 
-  float* block = (float*)malloc( chunksize*dim*sizeof(float) );
-  float* centerBlock = (float*)malloc(centersize*dim*sizeof(float) );
-  long* centerIDs = (long*)malloc(centersize*dim*sizeof(long));
+  float* block = (float*)aligned_alloc(ALIGNMENT, chunksize*dim*sizeof(float) );
+  float* centerBlock = (float*)aligned_alloc(ALIGNMENT, centersize*dim*sizeof(float) );
+  long* centerIDs = (long*)aligned_alloc(ALIGNMENT, centersize*dim*sizeof(long));
 
   if( block == NULL ) { 
     fprintf(stderr,"not enough memory for a chunk!\n");
@@ -1068,7 +1067,7 @@ void streamCluster( PStream* stream,
   points.num = chunksize;
   points.p = 
 
-    (Point *)malloc(chunksize*sizeof(Point));
+    (Point *)aligned_alloc(ALIGNMENT, chunksize*sizeof(Point));
 
   for( int i = 0; i < chunksize; i++ ) {
     points.p[i].coord = &block[i*dim];
@@ -1076,7 +1075,7 @@ void streamCluster( PStream* stream,
 
   Points centers;
   centers.dim = dim;
-  centers.p = (Point *)malloc(centersize*sizeof(Point));
+  centers.p = (Point *)aligned_alloc(ALIGNMENT, centersize*sizeof(Point));
 
   centers.num = 0;
 
