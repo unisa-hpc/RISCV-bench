@@ -3,26 +3,19 @@
 #include <cassert>
 #include <cmath>
 #include "utils.h"
+#include <stdlib.h>
 #ifdef RISCV_BENCH
 #include "riscv_util.h"
 #endif
 #include "timer.hpp"
-
+#define ALIGNMENT 32
 // Ref version
-void axpy_ref(float a, std::vector<float> &dx, std::vector<float> &dy)
+void axpy_ref(float a,  float *__restrict__ __attribute__ ((aligned (ALIGNMENT))) dx, float *__restrict__  __attribute__ ((aligned (ALIGNMENT)))dy, int size)
 {
   
-    assert(dx.size() == dy.size());
+    int N = size;
 
-    // convert to pointer instead of using std::vector to able unsing openmp simd 
-
-    float*  dx_ptr = dx.data();
-    float*  dy_ptr = dy.data();
-
-    int N =  dy.size();
-
-    // Define pragma omp simd or pragma omp parallel for 
-    // #pragma omp simd aligned(dx_ptr,dy_ptr:32)
+    // #pragma omp simd aligned(dx_ptr,dy_ptr:ALIGNMENT)
 
     #ifdef SINGLE_CORE
     #pragma omp simd
@@ -30,15 +23,17 @@ void axpy_ref(float a, std::vector<float> &dx, std::vector<float> &dy)
     #ifdef MULTI_CORE
     #pragma omp parallel for
     #endif
-    for (size_t i = 0; i < N; i++)
+    for (int i = 0; i < N; i++)
     {
-        dy_ptr[i] += a * dx_ptr[i];
+        dy[i] += a * dx[i];
     }
 }
 
-void init_vector(std::vector<float> &pv, float value)
+void init_vector(float* __restrict__ __attribute__ ((aligned (ALIGNMENT))) pv, float value, int size)
 {
-    std::fill(pv.begin(), pv.end(), value);
+    for (int i = 0; i < size;i++){
+        pv[i]=value;
+    }
 }
 
 int main(int argc, char *argv[])
@@ -50,14 +45,14 @@ int main(int argc, char *argv[])
     else
         n = (30 * 1024);
 
-    std::vector<float> dx(n, 0);
-    std::vector<float> dy(n, 0);
-    std::vector<float> dy_ref(n, 0);
+    float* dx= (float *) aligned_alloc(ALIGNMENT,n *sizeof(float));
+    float* dy= (float *) aligned_alloc(ALIGNMENT,n *sizeof(float));
+    float* dy_ref= (float *) aligned_alloc(ALIGNMENT,n * sizeof(float));
 
     auto start = get_time();
 
-    init_vector(dx, 1);
-    init_vector(dy, 2);
+    init_vector(dx, 1, n);
+    init_vector(dy, 2, n);
 
     auto end = get_time();
     // init vec time
@@ -70,7 +65,7 @@ int main(int argc, char *argv[])
     instr1 = get_inst_count();
     cycles1 = get_cycles_count();
 #endif
-    axpy_ref(a, dx, dy);
+    axpy_ref(a, dx, dy, n);
 #ifdef RISCV_BENCH
     // End instruction and cycles count of the region of interest
     instr2 = get_inst_count();
@@ -87,6 +82,9 @@ int main(int argc, char *argv[])
     std::cout << "init_time [µ]: " << init_vec_time << std::endl;
     std::cout << "ref_time [µ]: " << ref_time << std::endl;
     std::cout << "total_time [µ]: " << init_vec_time + ref_time << std::endl;
+    free(dx);
+    free(dy);
+    free(dy_ref);
 
     return 0;
 }

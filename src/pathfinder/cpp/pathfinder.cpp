@@ -9,7 +9,7 @@
 #include "riscv_util.h"
 #endif
 #include "timer.hpp"
-
+#define ALIGNMENT 32
 using namespace std;
 
 /*************************************************************************
@@ -62,9 +62,8 @@ void init(int argc, char** argv)
 
     printf("cols: %d rows: %d \n", cols , rows);
 
-    wall = new int[rows * cols];
-    result = new int[cols];
-  
+    wall = (int *) aligned_alloc(ALIGNMENT, sizeof(int) * rows * cols);
+    result = (int *) aligned_alloc(ALIGNMENT, sizeof(int) * cols);
 
     // wall = static_cast<int*>(malloc(cols * rows * sizeof(int)));
     // result = static_cast<int*>(malloc(cols * sizeof(int)));
@@ -81,8 +80,8 @@ void init(int argc, char** argv)
         #endif
         for (int j = 0; j < cols; j++)
         {
-            wall[i*cols+j] = rand() % 10; 
-            // wall[i*cols+j] = i*j;
+            // wall[i*cols+j] = rand() % 10; 
+            wall[i*cols+j] = i*j;
             
         }
     }
@@ -152,23 +151,24 @@ return EXIT_SUCCESS;
 
 void run()
 {
+
     int min;
     int *src,*dst, *temp;
-    
-    
+    const int ccols = cols;
+    const int rrows = rows;
     auto start = get_time();
 
   
-   
-    for (int j=0; j<NUM_RUNS; j++) {
-        src = new int[cols];
+    for (int j = 0; j < NUM_RUNS; j++){
+        src = (int*) aligned_alloc(ALIGNMENT, sizeof(int)*ccols) ;
         #ifdef SINGLE_CORE
         #pragma omp simd
         #endif
         // #ifdef MULTI_CORE
         //     #pragma omp parallel for
         // #endif
-        for (int x = 0; x < cols; x++){
+        #pragma GCC ivdep
+        for (int x = 0; x < ccols; x++){
             result[x] = wall[x];
         }
 
@@ -176,7 +176,8 @@ void run()
         // #ifdef MULTI_CORE
         //     #pragma omp parallel for
         // #endif
-        for (int t = 0; t < rows-1; t++) {
+        #pragma GCC ivdep
+        for (int t = 0; t < rrows-1; t++) {
             temp = src;
             src = dst;
             dst = temp;
@@ -186,17 +187,17 @@ void run()
             #ifdef MULTI_CORE
                 #pragma omp parallel for private(min)
             #endif
-            for(int n = 0; n < cols; n++){
+            #pragma GCC ivdep
+            for(int n = 0; n < ccols; n++){
               min = src[n];
               if (n > 0)
                 min = MIN(min, src[n-1]);
-              if (n < cols-1)
+              if (n < ccols-1)
                 min = MIN(min, src[n+1]);
-              dst[n] = wall[(t+1)*cols + n]+min;
+              dst[n] = wall[(t+1)*ccols + n]+min;
             }
         }   
     }
-
     auto end = get_time();
     float single_run_time = elapsed_time(start, end) / NUM_RUNS;
     std::cout << "ref_time [µ]: " << elapsed_time(start, end) / NUM_RUNS << std::endl;

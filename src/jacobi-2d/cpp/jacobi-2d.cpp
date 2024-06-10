@@ -376,11 +376,13 @@ string outfilename;
 
 
 // Initialize the 2D arrays
-void init_array(int n, DATA_TYPE **A, DATA_TYPE **B) {
+void init_array(int n, DATA_TYPE ** __restrict__ A, DATA_TYPE ** __restrict__ B) {
+    #pragma GCC ivdep
     for (int i = 0; i < n; ++i) {
         #ifdef SINGLE_CORE
         #pragma omp simd
         #endif
+        #pragma GCC ivdep
         for (int j = 0; j < n; ++j) {
             A[i][j] = ((DATA_TYPE)i * (j + 2) + 2) / n;
             B[i][j] = ((DATA_TYPE)i * (j + 3) + 3) / n;

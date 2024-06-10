@@ -61,7 +61,7 @@ float roundDouble(float value)
         return newValue++;
 }
 
-void setIf(int testValue, int newValue, int *array3D, int *dimX, int *dimY, int *dimZ)
+void setIf(int testValue, int newValue, int *array3D, const int dimX, const int dimY, const int dimZ)
 {
     int x, y, z;
     #ifdef SINGLE_CORE
@@ -70,14 +70,14 @@ void setIf(int testValue, int newValue, int *array3D, int *dimX, int *dimY, int 
     #ifdef MULTI_CORE
     #pragma omp parallel for collapse(3)
     #endif
-    for (x = 0; x < *dimX; x++)
+    for (x = 0; x < dimX; x++)
     {
-        for (y = 0; y < *dimY; y++)
+        for (y = 0; y < dimY; y++)
         {
-            for (z = 0; z < *dimZ; z++)
+            for (z = 0; z < dimZ; z++)
             {
-                if (array3D[x * *dimY * *dimZ + y * *dimZ + z] == testValue)
-                    array3D[x * *dimY * *dimZ + y * *dimZ + z] = newValue;
+                if (array3D[x * dimY * dimZ + y * dimZ + z] == testValue)
+                    array3D[x * dimY * dimZ + y * dimZ + z] = newValue;
             }
         }
     }
@@ -101,7 +101,7 @@ float randn(int *seed, int index)
     return sqrt(rt) * cosine;
 }
 
-void addNoise(int *array3D, int *dimX, int *dimY, int *dimZ, int *seed)
+void addNoise(int *array3D, const int dimX, const int dimY, const int dimZ, int *seed)
 {
     int x, y, z;
     #ifdef SINGLE_CORE
@@ -110,13 +110,16 @@ void addNoise(int *array3D, int *dimX, int *dimY, int *dimZ, int *seed)
     #ifdef MULTI_CORE
     #pragma omp parallel for collapse(3)
     #endif
-    for (x = 0; x < *dimX; x++)
+    #pragma GCC ivdep
+    for (x = 0; x < dimX; x++)
     {
-        for (y = 0; y < *dimY; y++)
+        #pragma GCC ivdep
+        for (y = 0; y < dimY; y++)
         {
-            for (z = 0; z < *dimZ; z++)
+            #pragma GCC ivdep        
+            for (z = 0; z < dimZ; z++)
             {
-                array3D[x * *dimY * *dimZ + y * *dimZ + z] = array3D[x * *dimY * *dimZ + y * *dimZ + z] + (int)(5 * randn(seed, 0));
+                array3D[x * dimY * dimZ + y * dimZ + z] = array3D[x * dimY * dimZ + y * dimZ + z] + (int)(5 * randn(seed, 0));
             }
         }
     }
@@ -274,10 +277,10 @@ void videoSequence(int *I, int IszX, int IszY, int Nfr, int *seed)
     free(newMatrix);
 
     /*define background, add noise*/
-    setIf(0, 100, I, &IszX, &IszY, &Nfr);
-    setIf(1, 228, I, &IszX, &IszY, &Nfr);
+    setIf(0, 100, I, IszX, IszY, Nfr);
+    setIf(1, 228, I, IszX, IszY, Nfr);
     /*add noise*/
-    addNoise(I, &IszX, &IszY, &Nfr, seed);
+    addNoise(I, IszX, IszY, Nfr, seed);
 }
 
 float calcLikelihoodSum(int *I, int *ind, int numOnes)
