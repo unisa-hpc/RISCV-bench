@@ -167,7 +167,6 @@ void run()
         // #ifdef MULTI_CORE
         //     #pragma omp parallel for
         // #endif
-        #pragma GCC ivdep
         for (int x = 0; x < ccols; x++){
             result[x] = wall[x];
         }
@@ -181,13 +180,13 @@ void run()
             temp = src;
             src = dst;
             dst = temp;
+            // #pragma GCC ivdep
             #ifdef SINGLE_CORE
             #pragma omp simd aligned(src,dst, wall: 32)
             #endif
             #ifdef MULTI_CORE
                 #pragma omp parallel for private(min)
-            #endif
-            #pragma GCC ivdep
+            #endif            
             for(int n = 0; n < ccols; n++){
               min = src[n];
               if (n > 0)

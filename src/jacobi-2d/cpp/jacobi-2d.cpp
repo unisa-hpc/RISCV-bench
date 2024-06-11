@@ -382,7 +382,7 @@ void init_array(int n, DATA_TYPE ** __restrict__ A, DATA_TYPE ** __restrict__ B)
         #ifdef SINGLE_CORE
         #pragma omp simd
         #endif
-        #pragma GCC ivdep
+        // #pragma GCC ivdep
         for (int j = 0; j < n; ++j) {
             A[i][j] = ((DATA_TYPE)i * (j + 2) + 2) / n;
             B[i][j] = ((DATA_TYPE)i * (j + 3) + 3) / n;
@@ -398,7 +398,7 @@ void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE ** __restrict__ __attribute__
             #ifdef SINGLE_CORE
             #pragma omp simd
             #endif
-            #pragma GCC ivdep
+            // #pragma GCC ivdep
             for (int j = 1; j < n - 1; ++j) {
                 B[i][j] = 0.2f * (A[i][j] + A[i][j - 1] + A[i][j + 1] + A[i + 1][j] + A[i - 1][j]);
             }
@@ -408,7 +408,7 @@ void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE ** __restrict__ __attribute__
             #ifdef SINGLE_CORE
             #pragma omp simd
             #endif
-            #pragma GCC ivdep
+            // #pragma GCC ivdep
             for (int j = 1; j < n - 1; ++j) {
                 A[i][j] = 0.2f * (B[i][j] + B[i][j - 1] + B[i][j + 1] + B[i + 1][j] + B[i - 1][j]);
             }
