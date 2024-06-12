@@ -480,7 +480,7 @@ int main(int argc, char **argv) {
     
     // Timing logic after computation
     auto end = get_time();
-    std::cout << "ref_time [μ]: " << elapsed_time(start, end) << "\n";
+    std::cout << "ref_time [µ]: " << elapsed_time(start, end) << "\n";
 
     #ifdef RISCV_BENCH
         std::cout << "NUMBER OF EXEC CYCLES: " << cycles2 - cycles1 << "\n";
