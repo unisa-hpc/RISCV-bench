@@ -108,7 +108,7 @@ void addNoise(int *array3D, const int dimX, const int dimY, const int dimZ, int 
     #pragma omp simd
     #endif
     #ifdef MULTI_CORE
-    #pragma omp parallel for collapse(3)
+    #pragma omp parallel for 
     #endif
     for (x = 0; x < dimX; x++)
     {
