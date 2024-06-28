@@ -16,10 +16,10 @@ auto_vect_flag=""
 arch=""
 # Set the auto-vect flag
 if [ "$is_auto_vect" -eq 1 ]; then
-  auto_vect_flag="-ftree-vectorize -fopt-info-vec-all"
+  auto_vect_flag="-ftree-vectorize -fopt-info-vec"     #full description: -fopt-info-vec-all 
   arch="-march=rv64gcv0p7"
 elif [ "$is_auto_vect" -eq 0 ]; then
-  auto_vect_flag="-fno-tree-vectorize -fopt-info-vec-all"
+  auto_vect_flag="-fno-tree-vectorize -fopt-info-vec"  #full description: -fopt-info-vec-all
   arch="-march=rv64gc"
 else
   echo "Invalid input. Please enter 0 or 1."
