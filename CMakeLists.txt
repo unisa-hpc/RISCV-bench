@@ -44,6 +44,7 @@ set(benchmarks
     src/streamcluster/cpp/streamcluster.cpp
     # src/swaptions/cpp/swaptions.cpp
     src/TSVC/cpp/tsvc-old.cpp
+    src/Needleman-Wunsch/cpp/nw.cpp
 )
 
 if(ENABLE_SYCL)
@@ -54,7 +55,7 @@ if(ENABLE_SYCL)
         src/particlefilter/sycl/particlefilter.cpp
         src/pathfinder/sycl/pathfinder.cpp
         src/streamcluster/sycl/streamcluster.cpp
-
+        #Todo: add sycl code for nw.cpp
     )
 endif()
 
