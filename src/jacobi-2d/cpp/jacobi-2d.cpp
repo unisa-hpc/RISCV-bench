@@ -6,7 +6,7 @@
 #include <string>
 #include <iomanip>
 #include <timer.hpp>
-
+#define ALIGNMENT 32
 // #ifdef USE_RISCV_VECTOR
 // #include "../../common/vector_defines.h"
 // #endif
@@ -376,11 +376,13 @@ string outfilename;
 
 
 // Initialize the 2D arrays
-void init_array(int n, DATA_TYPE **A, DATA_TYPE **B) {
+void init_array(int n, DATA_TYPE ** __restrict__ A, DATA_TYPE ** __restrict__ B) {
+    #pragma GCC ivdep
     for (int i = 0; i < n; ++i) {
         #ifdef SINGLE_CORE
         #pragma omp simd
         #endif
+        // #pragma GCC ivdep
         for (int j = 0; j < n; ++j) {
             A[i][j] = ((DATA_TYPE)i * (j + 2) + 2) / n;
             B[i][j] = ((DATA_TYPE)i * (j + 3) + 3) / n;
@@ -388,21 +390,25 @@ void init_array(int n, DATA_TYPE **A, DATA_TYPE **B) {
     }
 }
 
-void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE **A, DATA_TYPE **B) {
+void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE ** __restrict__ __attribute__ ((aligned (ALIGNMENT))) A, DATA_TYPE ** __restrict__ __attribute__ ((aligned (ALIGNMENT))) B) {
+    #pragma GCC ivdep
     for (int t = 0; t < tsteps; ++t) {
+        #pragma GCC ivdep
         for (int i = 1; i < n - 1; ++i) {
             #ifdef SINGLE_CORE
             #pragma omp simd
             #endif
+            // #pragma GCC ivdep
             for (int j = 1; j < n - 1; ++j) {
                 B[i][j] = 0.2f * (A[i][j] + A[i][j - 1] + A[i][j + 1] + A[i + 1][j] + A[i - 1][j]);
             }
         }
-
+        #pragma GCC ivdep
         for (int i = 1; i < n - 1; ++i) {
             #ifdef SINGLE_CORE
             #pragma omp simd
             #endif
+            // #pragma GCC ivdep
             for (int j = 1; j < n - 1; ++j) {
                 A[i][j] = 0.2f * (B[i][j] + B[i][j - 1] + B[i][j + 1] + B[i + 1][j] + B[i - 1][j]);
             }
@@ -410,7 +416,7 @@ void kernel_jacobi_2d(int tsteps, int n, DATA_TYPE **A, DATA_TYPE **B) {
     }
 }
 
-void output_printfile(int n, DATA_TYPE **A, const std::string &outfile) {
+void output_printfile(int n, DATA_TYPE ** __restrict__ A, const std::string &outfile) {
     std::ofstream myfile;
     myfile.open(outfile);
     assert(myfile.is_open());
@@ -437,11 +443,11 @@ int main(int argc, char **argv) {
     std::string outfilename = argv[3];
 
     // Allocate a single contiguous 1D array, then use a pointer array to index it
-    DATA_TYPE *raw_A = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
-    DATA_TYPE *raw_B = (DATA_TYPE *)aligned_alloc(32, N * N * sizeof(DATA_TYPE));
+    DATA_TYPE * __restrict__ raw_A = (DATA_TYPE *)aligned_alloc(ALIGNMENT, N * N * sizeof(DATA_TYPE));
+    DATA_TYPE * __restrict__ raw_B = (DATA_TYPE *)aligned_alloc(ALIGNMENT, N * N * sizeof(DATA_TYPE));
 
-    DATA_TYPE **A = (DATA_TYPE **)malloc(N * sizeof(DATA_TYPE *));
-    DATA_TYPE **B = (DATA_TYPE **)malloc(N * sizeof(DATA_TYPE *));
+    DATA_TYPE ** __restrict__ A = (DATA_TYPE **)aligned_alloc(ALIGNMENT, N * sizeof(DATA_TYPE *));
+    DATA_TYPE ** __restrict__ B = (DATA_TYPE **)aligned_alloc(ALIGNMENT, N * sizeof(DATA_TYPE *));
 
     #ifdef SINGLE_CORE
     #pragma omp simd
@@ -474,7 +480,7 @@ int main(int argc, char **argv) {
     
     // Timing logic after computation
     auto end = get_time();
-    std::cout << "ref_time [μ]: " << elapsed_time(start, end) << "\n";
+    std::cout << "ref_time [µ]: " << elapsed_time(start, end) << "\n";
 
     #ifdef RISCV_BENCH
         std::cout << "NUMBER OF EXEC CYCLES: " << cycles2 - cycles1 << "\n";

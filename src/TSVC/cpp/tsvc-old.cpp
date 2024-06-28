@@ -44,6 +44,8 @@ __attribute__((aligned(ARRAY_ALIGNMENT))) int indx[LEN_1D];
 real_t* __restrict__ xx;
 real_t* yy;
 
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s000(struct args_t * func_args)
 {
 
@@ -65,6 +67,8 @@ real_t s000(struct args_t * func_args)
 }
 
 // %1.1
+// gcc 8 not vectorized
+// gcc 13 vectorized
 real_t s111(struct args_t * func_args)
 {
 
@@ -85,6 +89,8 @@ real_t s111(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s1111(struct args_t * func_args)
 {
 
@@ -106,6 +112,8 @@ real_t s1111(struct args_t * func_args)
 }
 
 // %1.1
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s112(struct args_t * func_args)
 {
@@ -126,6 +134,8 @@ real_t s112(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s1112(struct args_t * func_args)
 {
@@ -148,6 +158,8 @@ real_t s1112(struct args_t * func_args)
 }
 
 // %1.1
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s113(struct args_t * func_args)
 {
@@ -356,6 +368,8 @@ real_t s1119(struct args_t * func_args)
 }
 
 // %1.2
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s121(struct args_t * func_args)
 {
@@ -441,6 +455,8 @@ real_t s123(struct args_t * func_args)
 }
 
 // %1.2
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s124(struct args_t * func_args)
 {
@@ -524,6 +540,8 @@ real_t s126(struct args_t * func_args)
 }
 
 // %1.2
+// gcc 13 vectorized
+// gcc 8 not  vectorized
 
 real_t s127(struct args_t * func_args)
 {
@@ -551,7 +569,8 @@ real_t s127(struct args_t * func_args)
 }
 
 // %1.2
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s128(struct args_t * func_args)
 {
 
@@ -577,8 +596,8 @@ real_t s128(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %1.3
+// gcc 13 vectorized
+// gcc 8 not  vectorized
 
 real_t s131(struct args_t * func_args)
 {
@@ -601,6 +620,8 @@ real_t s131(struct args_t * func_args)
 }
 
 // %1.3
+// gcc 13 vectorized
+// gcc 8 not  vectorized
 
 real_t s132(struct args_t * func_args)
 {
@@ -653,7 +674,8 @@ real_t s141(struct args_t * func_args)
 }
 
 // %1.5
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 void s151s(real_t a[LEN_1D], real_t b[LEN_1D],  int m)
 {
     for (int i = 0; i < LEN_1D-1; i++) {
@@ -685,7 +707,8 @@ void s152s(real_t a[LEN_1D], real_t b[LEN_1D], real_t c[LEN_1D], int i)
 {
     a[i] += b[i] * c[i];
 }
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s152(struct args_t * func_args)
 {
 
@@ -708,6 +731,8 @@ real_t s152(struct args_t * func_args)
 }
 
 // %1.6
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s161(struct args_t * func_args)
 {
@@ -737,7 +762,8 @@ L10:
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s1161(struct args_t * func_args)
 {
 
@@ -768,7 +794,8 @@ L10:
 }
 
 // %1.6
-
+// gcc 13 vectorized (aliasing)
+// gcc 8 not vectorized
 //int s162(int k)
 real_t s162(struct args_t * func_args)
 {
@@ -794,7 +821,8 @@ real_t s162(struct args_t * func_args)
 }
 
 // %1.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 //int s171(int inc)
 real_t s171(struct args_t * func_args)
 {
@@ -844,8 +872,8 @@ real_t s172(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %1.7
-
+// gcc 8 vectorized
+// gcc 13 vectorized
 real_t s173(struct args_t * func_args)
 {
 //    symbolics
@@ -867,8 +895,8 @@ real_t s173(struct args_t * func_args)
 }
 
 // %1.7
-
-//int s174(int M)
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s174(struct args_t * func_args)
 {
 
@@ -1036,7 +1064,8 @@ real_t s221(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s1221(struct args_t * func_args)
 {
 
@@ -1275,10 +1304,10 @@ real_t s242(struct args_t * func_args)
 }
 
 // %2.4
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s243(struct args_t * func_args)
 {
-
 //    node splitting
 //    false dependence cycle breaking
 
@@ -1298,14 +1327,12 @@ real_t s243(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %2.4
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s244(struct args_t * func_args)
 {
-
 //    node splitting
 //    false dependence cycle breaking
-
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
@@ -1342,13 +1369,12 @@ real_t s1244(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s2244(struct args_t * func_args)
 {
-
 //    node splitting
 //    cycle with ture and anti dependency
-
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
@@ -1365,6 +1391,8 @@ real_t s2244(struct args_t * func_args)
 }
 
 // %2.5
+// gcc 8  vectorized 
+// gcc 13 vectorized
 
 real_t s251(struct args_t * func_args)
 {
@@ -1388,6 +1416,9 @@ real_t s251(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
+
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s1251(struct args_t * func_args)
 {
 
@@ -1433,13 +1464,12 @@ real_t s2251(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s3251(struct args_t * func_args)
 {
-
 //    scalar and array expansion
 //    scalar expansion
-
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
@@ -1457,10 +1487,10 @@ real_t s3251(struct args_t * func_args)
 }
 
 // %2.5
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s252(struct args_t * func_args)
 {
-
 //    scalar and array expansion
 //    loop with ambiguous scalar temporary
 
@@ -1483,7 +1513,8 @@ real_t s252(struct args_t * func_args)
 }
 
 // %2.5
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s253(struct args_t * func_args)
 {
 
@@ -1510,13 +1541,12 @@ real_t s253(struct args_t * func_args)
 }
 
 // %2.5
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s254(struct args_t * func_args)
 {
-
 //    scalar and array expansion
 //    carry around variable
-
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
@@ -1662,13 +1692,12 @@ real_t s261(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s271(struct args_t * func_args)
 {
-
 //    control flow
 //    loop with singularity handling
-
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
@@ -1684,10 +1713,8 @@ real_t s271(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.7
-
-//int s272(real_t t)
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s272(struct args_t * func_args)
 {
 
@@ -1713,11 +1740,10 @@ real_t s272(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %2.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s273(struct args_t * func_args)
 {
-
 //    control flow
 //    simple loop with dependent conditional
 
@@ -1737,9 +1763,8 @@ real_t s273(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s274(struct args_t * func_args)
 {
 
@@ -1812,9 +1837,8 @@ real_t s2275(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s276(struct args_t * func_args)
 {
 
@@ -1871,8 +1895,8 @@ L20:
     return calc_checksum(__func__);
 }
 
-// %2.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s278(struct args_t * func_args)
 {
 
@@ -1900,9 +1924,8 @@ L30:
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s279(struct args_t * func_args)
 {
 
@@ -1934,13 +1957,12 @@ L30:
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s1279(struct args_t * func_args)
 {
-
 //    control flow
 //    vector if/gotos
-
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
@@ -1959,9 +1981,8 @@ real_t s1279(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %2.7
-
-//int s2710( real_t x)
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s2710(struct args_t * func_args)
 {
 
@@ -1997,9 +2018,8 @@ real_t s2710(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.7
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s2711(struct args_t * func_args)
 {
 
@@ -2021,8 +2041,8 @@ real_t s2711(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.7
+// gcc 13 vectorized
+// gcc 8 not vectorized
 
 real_t s2712(struct args_t * func_args)
 {
@@ -2046,8 +2066,8 @@ real_t s2712(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %2.8
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s281(struct args_t * func_args)
 {
 
@@ -2072,6 +2092,8 @@ real_t s281(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s1281(struct args_t * func_args)
 {
 
@@ -2095,9 +2117,8 @@ real_t s1281(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.9
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s291(struct args_t * func_args)
 {
 
@@ -2170,9 +2191,8 @@ real_t s293(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %2.10
-
+// gcc 13 vectorized
+// gcc 8 not vectorized
 real_t s2101(struct args_t * func_args)
 {
 
@@ -2249,7 +2269,8 @@ real_t s2111(struct args_t * func_args)
 // **********************************************************
 
 // %3.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s311(struct args_t * func_args)
 {
 
@@ -2271,7 +2292,8 @@ real_t s311(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t test(real_t* A){
   real_t s = (real_t)0.0;
   for (int i = 0; i < 4; i++)
@@ -2307,7 +2329,8 @@ real_t s31111(struct args_t * func_args)
 }
 
 // %3.1
-
+// gcc 8 vectorized
+// gcc 13 vectorized 
 real_t s312(struct args_t * func_args)
 {
 
@@ -2331,6 +2354,8 @@ real_t s312(struct args_t * func_args)
 }
 
 // %3.1
+// gcc 8 vectorized
+// gcc 13 vectorized 
 real_t s313(struct args_t * func_args)
 {
 
@@ -2354,7 +2379,8 @@ real_t s313(struct args_t * func_args)
 }
 
 // %3.1
-
+// gcc 13 vectorized 
+// gcc 8 not vectorized
 real_t s314(struct args_t * func_args)
 {
 
@@ -2380,7 +2406,8 @@ real_t s314(struct args_t * func_args)
 }
 
 // %3.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized 
 real_t s315(struct args_t * func_args)
 {
 
@@ -2413,7 +2440,8 @@ real_t s315(struct args_t * func_args)
 }
 
 // %3.1
-
+// gcc 13 vectorized 
+// gcc 8 not vectorized
 real_t s316(struct args_t * func_args)
 {
 
@@ -2438,7 +2466,8 @@ real_t s316(struct args_t * func_args)
     return x;
 }
 // %3.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized 
 real_t s317(struct args_t * func_args)
 {
 
@@ -2502,7 +2531,8 @@ L5:
 }
 
 // %3.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized 
 real_t s319(struct args_t * func_args)
 {
 
@@ -2596,7 +2626,8 @@ real_t s13110(struct args_t * func_args)
 }
 
 // %3.1
-
+// gcc 13 vectorized 
+// gcc 8 not vectorized
 real_t s3111(struct args_t * func_args)
 {
 
@@ -2647,7 +2678,8 @@ real_t s3112(struct args_t * func_args)
 }
 
 // %3.1
-
+// gcc 13 vectorized 
+// gcc 8 not not vectorized
 real_t s3113(struct args_t * func_args)
 {
 
@@ -2740,6 +2772,8 @@ real_t s323(struct args_t * func_args)
 }
 
 // %3.3
+// gcc 13 vectorized 
+// gcc 8 not vectorized 
 
 real_t s331(struct args_t * func_args)
 {
@@ -2889,7 +2923,8 @@ real_t s343(struct args_t * func_args)
 }
 
 // %3.5
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s351(struct args_t * func_args)
 {
 
@@ -2914,7 +2949,8 @@ real_t s351(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s1351(struct args_t * func_args)
 {
 
@@ -2941,6 +2977,8 @@ real_t s1351(struct args_t * func_args)
 }
 
 // %3.5
+// gcc 13 vectorized 
+// gcc 8 not  vectorized 
 
 real_t s352(struct args_t * func_args)
 {
@@ -2964,9 +3002,8 @@ real_t s352(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return dot;
 }
-
-// %3.5
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 //int s353(int* __restrict__ ip)
 real_t s353(struct args_t * func_args)
 {
@@ -3002,9 +3039,8 @@ real_t s353(struct args_t * func_args)
 //                                *
 // **********************************************************
 
-// %4.1
-// %4.2
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s421(struct args_t * func_args)
 {
 
@@ -3027,7 +3063,8 @@ real_t s421(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s1421(struct args_t * func_args)
 {
 
@@ -3049,9 +3086,8 @@ real_t s1421(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %4.2
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s422(struct args_t * func_args)
 {
 
@@ -3074,9 +3110,8 @@ real_t s422(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %4.2
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s423(struct args_t * func_args)
 {
 
@@ -3100,9 +3135,8 @@ real_t s423(struct args_t * func_args)
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %4.2
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s424(struct args_t * func_args)
 {
 
@@ -3128,8 +3162,8 @@ real_t s424(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %4.3
-
+// gcc 13 vectorized
+// gcc 8 vectorized 
 real_t s431(struct args_t * func_args)
 {
 
@@ -3154,8 +3188,8 @@ real_t s431(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %4.4
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s441(struct args_t * func_args)
 {
 
@@ -3221,9 +3255,8 @@ L50:
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
 }
-
-// %4.4
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s443(struct args_t * func_args)
 {
 
@@ -3275,10 +3308,9 @@ real_t s451(struct args_t * func_args)
 
     gettimeofday(&func_args->t2, NULL);
     return calc_checksum(__func__);
-}
-
-// %4.5
-
+} 
+// gcc 13 vectorized
+// gcc 8 vectorized 
 real_t s452(struct args_t * func_args)
 {
 
@@ -3299,8 +3331,8 @@ real_t s452(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %4.5
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s453(struct args_t * func_args)
 {
 
@@ -3332,6 +3364,8 @@ int s471s(void)
     return 0;
 }
 
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s471(struct args_t * func_args){
 
 //    call statements
@@ -3404,8 +3438,8 @@ real_t s482(struct args_t * func_args)
 }
 
 // %4.9
-
-//int s491(int* __restrict__ ip)
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s491(struct args_t * func_args)
 {
 
@@ -3429,9 +3463,8 @@ real_t s491(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %4.11
-
-//int s4112(int* __restrict__ ip, real_t s)
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s4112(struct args_t * func_args)
 {
 
@@ -3459,7 +3492,8 @@ real_t s4112(struct args_t * func_args)
 
 // %4.11
 
-//int s4113(int* __restrict__ ip)
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s4113(struct args_t * func_args)
 {
 
@@ -3485,7 +3519,8 @@ real_t s4113(struct args_t * func_args)
 
 // %4.11
 
-//int s4114(int* ip, int n1)
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s4114(struct args_t * func_args)
 {
 
@@ -3515,8 +3550,8 @@ real_t s4114(struct args_t * func_args)
 }
 
 // %4.11
-
-//int s4115(int* __restrict__ ip)
+// gcc 13 vectorized 
+// gcc 8 not  vectorized 
 real_t s4115(struct args_t * func_args)
 {
 
@@ -3543,8 +3578,8 @@ real_t s4115(struct args_t * func_args)
 }
 
 // %4.11
-
-//int s4116(int* __restrict__ ip, int j, int inc)
+// gcc 13 vectorized 
+// gcc 8 not vectorized 
 real_t s4116(struct args_t * func_args)
 {
 
@@ -3575,8 +3610,8 @@ real_t s4116(struct args_t * func_args)
     return sum;
 }
 
-// %4.11
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t s4117(struct args_t * func_args)
 {
 
@@ -3602,7 +3637,8 @@ real_t s4117(struct args_t * func_args)
 real_t f(real_t a, real_t b){
     return a*b;
 }
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t s4121(struct args_t * func_args)
 {
 
@@ -3624,6 +3660,7 @@ real_t s4121(struct args_t * func_args)
 }
 
 // %5.1
+// gcc 8 vectorized 
 
 real_t va(struct args_t * func_args)
 {
@@ -3647,7 +3684,8 @@ real_t va(struct args_t * func_args)
 
 // %5.1
 
-//int vag( int* __restrict__ ip)
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t vag(struct args_t * func_args)
 {
 
@@ -3672,8 +3710,8 @@ real_t vag(struct args_t * func_args)
 }
 
 // %5.1
-
-//int vas( int* __restrict__ ip)
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t vas(struct args_t * func_args)
 {
 
@@ -3697,8 +3735,8 @@ real_t vas(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %5.1
-
+// gcc 8 not vectorized 
+// gcc 13 vectorized
 real_t vif(struct args_t * func_args)
 {
 
@@ -3721,8 +3759,8 @@ real_t vif(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t vpv(struct args_t * func_args)
 {
 
@@ -3743,8 +3781,8 @@ real_t vpv(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %5.1
-
+// gcc 8 vectorized  
+// gcc 13 vectorized
 real_t vtv(struct args_t * func_args)
 {
 
@@ -3766,7 +3804,8 @@ real_t vtv(struct args_t * func_args)
 }
 
 // %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t vpvtv(struct args_t * func_args)
 {
 
@@ -3788,7 +3827,8 @@ real_t vpvtv(struct args_t * func_args)
 }
 
 // %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 //real_t vpvts( real_t s)
 real_t vpvts(struct args_t * func_args)
 {
@@ -3812,8 +3852,8 @@ real_t vpvts(struct args_t * func_args)
     return calc_checksum(__func__);
 }
 
-// %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t vpvpv(struct args_t * func_args)
 {
 
@@ -3835,7 +3875,8 @@ real_t vpvpv(struct args_t * func_args)
 }
 
 // %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t vtvtv(struct args_t * func_args)
 {
 
@@ -3857,7 +3898,8 @@ real_t vtvtv(struct args_t * func_args)
 }
 
 // %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized 
 real_t vsumr(struct args_t * func_args)
 {
 
@@ -3881,10 +3923,11 @@ real_t vsumr(struct args_t * func_args)
 }
 
 // %5.1
+// gcc 8 vectorized
+// gcc 13 vectorized 
 
 real_t vdotr(struct args_t * func_args)
 {
-
 //    control loops
 //    vector dot product reduction
 
@@ -3905,7 +3948,8 @@ real_t vdotr(struct args_t * func_args)
 }
 
 // %5.1
-
+// gcc 8 vectorized 
+// gcc 13 vectorized
 real_t vbor(struct args_t * func_args)
 {
 
