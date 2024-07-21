@@ -3998,7 +3998,7 @@ void time_function(test_function_t vector_func, void * arg_info)
 
     double taken = toc-tic;
 
-    printf("%10.3f\t%f\n", taken, result);
+    printf(",%.3f,%f\n", taken, result);
 }
 
 int main(int argc, char ** argv){
@@ -4007,7 +4007,7 @@ int main(int argc, char ** argv){
     int* ip;
     real_t s1,s2;
     init(&ip, &s1, &s2);
-    printf("Loop \tTime(sec) \tChecksum\n");
+    printf("Loop,Time(sec),Checksum\n");
 
     time_function(&s000, NULL);
     time_function(&s111, NULL);

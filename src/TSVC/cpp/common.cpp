@@ -196,7 +196,7 @@ int initialise_arrays(const char* name)
     int frac = SET1D_RECIP_IDX;
     int frac2 = SET1D_RECIP_IDX_SQ;
 
-    printf("%5s\t", name);
+    printf("%5s", name);
 
     if    (!strcmp(name, "s000")) {
       for (int i = 0; i < LEN_1D; i++) {

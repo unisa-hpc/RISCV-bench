@@ -1,7 +1,7 @@
 #ifndef TSVC_COMMON_HDR
 #define TSVC_COMMON_HDR
 
-#define iterations 100000
+#define iterations 20000
 #define LEN_1D 32000
 #define LEN_2D 256
 
