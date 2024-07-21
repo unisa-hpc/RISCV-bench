@@ -56,6 +56,7 @@ real_t s000(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + 1;
         }
@@ -79,6 +80,7 @@ real_t s111(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i += 2) {
             a[i] = a[i - 1] + b[i];
         }
@@ -101,6 +103,7 @@ real_t s1111(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D/2; i++) {
             a[2*i] = c[i] * b[i] + d[i] * b[i] + c[i] * c[i] + d[i] * b[i] + d[i] * c[i];
         }
@@ -125,6 +128,7 @@ real_t s112(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 3*iterations; nl++) {
+        #pragma omp simd
         for (int i = LEN_1D - 2; i >= 0; i--) {
             a[i+1] = a[i] + b[i];
         }
@@ -147,6 +151,7 @@ real_t s1112(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations*3; nl++) {
+        #pragma omp simd
         for (int i = LEN_1D - 1; i >= 0; i--) {
             a[i] = b[i] + (real_t) 1.;
         }
@@ -171,6 +176,7 @@ real_t s113(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i++) {
             a[i] = a[0] + b[i];
         }
@@ -191,6 +197,7 @@ real_t s1113(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[LEN_1D/2] + b[i];
         }
@@ -214,6 +221,7 @@ real_t s114(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < i; j++) {
                 aa[i][j] = aa[j][i] + bb[i][j];
@@ -238,6 +246,7 @@ real_t s115(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 1000*(iterations/LEN_2D); nl++) {
+        #pragma omp simd collapse(2)
         for (int j = 0; j < LEN_2D; j++) {
             for (int i = j+1; i < LEN_2D; i++) {
                 a[i] -= aa[j][i] * a[j];
@@ -260,6 +269,7 @@ real_t s1115(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[i][j] = aa[i][j]*cc[j][i] + bb[i][j];
@@ -281,8 +291,8 @@ real_t s116(struct args_t * func_args)
 
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
-
     for (int nl = 0; nl < iterations*10; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D - 5; i += 5) {
             a[i] = a[i + 1] * a[i];
             a[i + 1] = a[i + 2] * a[i + 1];
@@ -309,6 +319,7 @@ real_t s118(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j <= i - 1; j++) {
                 a[i] += bb[j][i] * a[i-j-1];
@@ -333,6 +344,7 @@ real_t s119(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[i][j] = aa[i-1][j-1] + bb[i][j];
@@ -355,6 +367,7 @@ real_t s1119(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[i][j] = aa[i-1][j] + bb[i][j];
@@ -382,6 +395,7 @@ real_t s121(struct args_t * func_args)
 
     int j;
     for (int nl = 0; nl < 3*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
             j = i + 1;
             a[i] = a[j] + b[i];
@@ -413,6 +427,7 @@ real_t s122(struct args_t * func_args)
     for (int nl = 0; nl < iterations; nl++) {
         j = 1;
         k = 0;
+        #pragma omp simd
         for (int i = n1-1; i < LEN_1D; i += n3) {
             k += j;
             a[i] += b[LEN_1D - k];
@@ -439,6 +454,7 @@ real_t s123(struct args_t * func_args)
     int j;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < (LEN_1D/2); i++) {
             j++;
             a[j] = b[i] + d[i] * e[i];
@@ -470,6 +486,7 @@ real_t s124(struct args_t * func_args)
     int j;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
                 j++;
@@ -499,6 +516,7 @@ real_t s125(struct args_t * func_args)
     int k;
     for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
         k = -1;
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 k++;
@@ -526,6 +544,7 @@ real_t s126(struct args_t * func_args)
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
         k = 1;
         for (int i = 0; i < LEN_2D; i++) {
+            #pragma omp simd
             for (int j = 1; j < LEN_2D; j++) {
                 bb[j][i] = bb[j-1][i] + flat_2d_array[k-1] * cc[j][i];
                 ++k;
@@ -555,6 +574,7 @@ real_t s127(struct args_t * func_args)
     int j;
     for (int nl = 0; nl < 2*iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D/2; i++) {
             j++;
             a[j] = b[i] + c[i] * d[i];
@@ -584,6 +604,7 @@ real_t s128(struct args_t * func_args)
     int j, k;
     for (int nl = 0; nl < 2*iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D/2; i++) {
             k = j + 1;
             a[i] = b[k] - d[i];
@@ -609,6 +630,7 @@ real_t s131(struct args_t * func_args)
 
     int m  = 1;
     for (int nl = 0; nl < 5*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D - 1; i++) {
             a[i] = a[i + m] + b[i];
         }
@@ -635,6 +657,7 @@ real_t s132(struct args_t * func_args)
     int j = m;
     int k = m+1;
     for (int nl = 0; nl < 400*iterations; nl++) {
+        #pragma omp simd
         for (int i= 1; i < LEN_2D; i++) {
             aa[j][i] = aa[k][i-1] + b[i] * c[1];
         }
@@ -661,6 +684,7 @@ real_t s141(struct args_t * func_args)
     for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             k = (i+1) * ((i+1) - 1) / 2 + (i+1)-1;
+            #pragma omp simd
             for (int j = i; j < LEN_2D; j++) {
                 flat_2d_array[k] += bb[j][i];
                 k += j+1;
@@ -678,6 +702,7 @@ real_t s141(struct args_t * func_args)
 // gcc 13 vectorized
 void s151s(real_t a[LEN_1D], real_t b[LEN_1D],  int m)
 {
+    #pragma omp simd
     for (int i = 0; i < LEN_1D-1; i++) {
         a[i] = a[i + m] + b[i];
     }
@@ -719,6 +744,7 @@ real_t s152(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             b[i] = d[i] * e[i];
             s152s(a, b, c, i);
@@ -745,6 +771,7 @@ real_t s161(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; ++i) {
             if (b[i] < (real_t)0.) {
                 goto L20;
@@ -775,6 +802,7 @@ real_t s1161(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; ++i) {
             if (c[i] < (real_t)0.) {
                 goto L20;
@@ -809,6 +837,7 @@ real_t s162(struct args_t * func_args)
 
     for (int nl = 0; nl < iterations; nl++) {
         if (k > 0) {
+            #pragma omp simd
             for (int i = 0; i < LEN_1D-1; i++) {
                 a[i] = a[i + k] + b[i] * c[i];
             }
@@ -836,6 +865,7 @@ real_t s171(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i * inc] += b[i];
         }
@@ -862,6 +892,7 @@ real_t s172(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = n1-1; i < LEN_1D; i += n3) {
             a[i] += b[i];
         }
@@ -884,6 +915,7 @@ real_t s173(struct args_t * func_args)
 
     int k = LEN_1D/2;
     for (int nl = 0; nl < 10*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D/2; i++) {
             a[i+k] = a[i] + b[i];
         }
@@ -909,6 +941,7 @@ real_t s174(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 10*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < M; i++) {
             a[i+M] = a[i] + b[i];
         }
@@ -934,6 +967,7 @@ real_t s175(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i += inc) {
             a[i] = a[i + inc] + b[i];
         }
@@ -957,6 +991,7 @@ real_t s176(struct args_t * func_args)
 
     int m = LEN_1D/2;
     for (int nl = 0; nl < 4*(iterations/LEN_1D); nl++) {
+        #pragma omp simd
         for (int j = 0; j < (LEN_1D/2); j++) {
             for (int i = 0; i < m; i++) {
                 a[i] += b[i+m-j-1] * c[j];
@@ -987,6 +1022,7 @@ real_t s211(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D-1; i++) {
             a[i] = b[i - 1] + c[i] * d[i];
             b[i] = b[i + 1] - e[i] * d[i];
@@ -1010,6 +1046,7 @@ real_t s212(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] *= c[i];
             b[i] += a[i + 1] * d[i];
@@ -1031,6 +1068,7 @@ real_t s1213(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D-1; i++) {
             a[i] = b[i-1]+c[i];
             b[i] = a[i+1]*d[i];
@@ -1054,6 +1092,7 @@ real_t s221(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += c[i] * d[i];
             b[i] = b[i - 1] + a[i] + d[i];
@@ -1075,6 +1114,7 @@ real_t s1221(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 4; i < LEN_1D; i++) {
             b[i] = b[i - 4] + a[i];
         }
@@ -1097,6 +1137,7 @@ real_t s222(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             e[i] = e[i - 1] * e[i - 1];
@@ -1120,6 +1161,7 @@ real_t s231(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; ++i) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j - 1][i] + bb[j][i];
@@ -1144,6 +1186,7 @@ real_t s232(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        #pragma omp simd collapse(2)
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i <= j; i++) {
                 aa[j][i] = aa[j][i-1]*aa[j][i-1]+bb[j][i];
@@ -1166,6 +1209,7 @@ real_t s1232(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        #pragma omp simd collapse(2)
         for (int j = 0; j < LEN_2D; j++) {
             for (int i = j; i < LEN_2D; i++) {
                 aa[i][j] = bb[i][j] + cc[i][j];
@@ -1191,9 +1235,11 @@ real_t s233(struct args_t * func_args)
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
+            #pragma omp simd
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + cc[j][i];
             }
+            #pragma omp simd
             for (int j = 1; j < LEN_2D; j++) {
                 bb[j][i] = bb[j][i-1] + cc[j][i];
             }
@@ -1216,9 +1262,11 @@ real_t s2233(struct args_t * func_args)
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
+            #pragma omp simd
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + cc[j][i];
             }
+            #pragma omp simd
             for (int j = 1; j < LEN_2D; j++) {
                 bb[i][j] = bb[i-1][j] + cc[i][j];
             }
@@ -1243,6 +1291,7 @@ real_t s235(struct args_t * func_args)
     for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             a[i] += b[i] * c[i];
+            #pragma omp simd
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
             }
@@ -1266,6 +1315,7 @@ real_t s241(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] * c[i  ] * d[i];
             b[i] = a[i] * a[i+1] * d[i];
@@ -1293,6 +1343,7 @@ real_t s242(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/5; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; ++i) {
             a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
         }
@@ -1315,6 +1366,7 @@ real_t s243(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] + c[i  ] * d[i];
             b[i] = a[i] + d[i  ] * e[i];
@@ -1337,6 +1389,7 @@ real_t s244(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; ++i) {
             a[i] = b[i] + c[i] * d[i];
             b[i] = c[i] + b[i];
@@ -1359,6 +1412,7 @@ real_t s1244(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] + c[i] * c[i] + b[i]*b[i] + c[i];
             d[i] = a[i] + a[i+1];
@@ -1379,6 +1433,7 @@ real_t s2244(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i+1] = b[i] + e[i];
             a[i] = b[i] + c[i];
@@ -1405,6 +1460,7 @@ real_t s251(struct args_t * func_args)
 
     real_t s;
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             s = b[i] + c[i] * d[i];
             a[i] = s * s;
@@ -1430,6 +1486,7 @@ real_t s1251(struct args_t * func_args)
 
     real_t s;
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             s = b[i]+c[i];
             b[i] = a[i]+d[i];
@@ -1453,6 +1510,7 @@ real_t s2251(struct args_t * func_args)
 
     for (int nl = 0; nl < iterations; nl++) {
         real_t s = (real_t)0.0;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = s*e[i];
             s = b[i]+c[i];
@@ -1474,6 +1532,7 @@ real_t s3251(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++){
             a[i+1] = b[i]+c[i];
             b[i]   = c[i]*e[i];
@@ -1500,6 +1559,7 @@ real_t s252(struct args_t * func_args)
     real_t t, s;
     for (int nl = 0; nl < iterations; nl++) {
         t = (real_t) 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             s = b[i] * c[i];
             a[i] = s + t;
@@ -1526,6 +1586,7 @@ real_t s253(struct args_t * func_args)
 
     real_t s;
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 s = a[i] - b[i] * d[i];
@@ -1553,6 +1614,7 @@ real_t s254(struct args_t * func_args)
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
         x = b[LEN_1D-1];
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + x) * (real_t).5;
             x = b[i];
@@ -1579,6 +1641,7 @@ real_t s255(struct args_t * func_args)
     for (int nl = 0; nl < iterations; nl++) {
         x = b[LEN_1D-1];
         y = b[LEN_1D-2];
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + x + y) * (real_t).333;
             y = x;
@@ -1603,6 +1666,7 @@ real_t s256(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 a[j] = (real_t)1.0 - a[j - 1];
@@ -1628,6 +1692,8 @@ real_t s257(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+        
+        #pragma omp simd collapse(2)
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 a[i] = aa[j][i] - a[i-1];
@@ -1653,6 +1719,7 @@ real_t s258(struct args_t * func_args)
     real_t s;
     for (int nl = 0; nl < iterations; nl++) {
         s = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_2D; ++i) {
             if (a[i] > 0.) {
                 s = d[i] * d[i];
@@ -1680,6 +1747,7 @@ real_t s261(struct args_t * func_args)
 
     real_t t;
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; ++i) {
             t = a[i] + b[i];
             a[i] = t + c[i-1];
@@ -1702,6 +1770,7 @@ real_t s271(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
                 a[i] += b[i] * c[i];
@@ -1727,6 +1796,7 @@ real_t s272(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (e[i] >= t) {
                 a[i] += c[i] * d[i];
@@ -1751,6 +1821,7 @@ real_t s273(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += d[i] * e[i];
             if (a[i] < (real_t)0.)
@@ -1775,6 +1846,7 @@ real_t s274(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = c[i] + e[i] * d[i];
             if (a[i] > (real_t)0.) {
@@ -1804,6 +1876,7 @@ real_t s275(struct args_t * func_args)
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             if (aa[0][i] > (real_t)0.) {
+                #pragma omp simd
                 for (int j = 1; j < LEN_2D; j++) {
                     aa[j][i] = aa[j-1][i] + bb[j][i] * cc[j][i];
                 }
@@ -1825,7 +1898,9 @@ real_t s2275(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        
         for (int i = 0; i < LEN_2D; i++) {
+            #pragma omp simd
             for (int j = 0; j < LEN_2D; j++) {
                 aa[j][i] = aa[j][i] + bb[j][i] * cc[j][i];
             }
@@ -1850,6 +1925,7 @@ real_t s276(struct args_t * func_args)
 
     int mid = (LEN_1D/2);
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (i+1 < mid) {
                 a[i] += b[i] * c[i];
@@ -1875,6 +1951,7 @@ real_t s277(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D-1; i++) {
                 if (a[i] >= (real_t)0.) {
                     goto L20;
@@ -1907,6 +1984,7 @@ real_t s278(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
                 goto L20;
@@ -1936,6 +2014,7 @@ real_t s279(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
                 goto L20;
@@ -1967,6 +2046,7 @@ real_t s1279(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] < (real_t)0.) {
                 if (b[i] > a[i]) {
@@ -1995,6 +2075,7 @@ real_t s2710(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 a[i] += b[i] * d[i];
@@ -2030,6 +2111,7 @@ real_t s2711(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] != (real_t)0.0) {
                 a[i] += b[i] * c[i];
@@ -2054,6 +2136,7 @@ real_t s2712(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 a[i] += b[i] * c[i];
@@ -2080,6 +2163,7 @@ real_t s281(struct args_t * func_args)
 
     real_t x;
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             x = a[LEN_1D-i-1] + b[i] * c[i];
             a[i] = x-(real_t)1.0;
@@ -2106,6 +2190,7 @@ real_t s1281(struct args_t * func_args)
 
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             x = b[i]*c[i] + a[i]*d[i] + e[i];
             a[i] = x-(real_t)1.0;
@@ -2131,6 +2216,7 @@ real_t s291(struct args_t * func_args)
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
         im1 = LEN_1D-1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + b[im1]) * (real_t).5;
             im1 = i;
@@ -2158,6 +2244,7 @@ real_t s292(struct args_t * func_args)
     for (int nl = 0; nl < iterations; nl++) {
         im1 = LEN_1D-1;
         im2 = LEN_1D-2;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + b[im1] + b[im2]) * (real_t).333;
             im2 = im1;
@@ -2182,6 +2269,7 @@ real_t s293(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[0];
         }
@@ -2204,6 +2292,7 @@ real_t s2101(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 10*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_2D; i++) {
             aa[i][i] += bb[i][i] * cc[i][i];
         }
@@ -2226,6 +2315,7 @@ real_t s2102(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[j][i] = (real_t)0.;
@@ -2250,6 +2340,7 @@ real_t s2111(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        #pragma omp simd collapse(2)
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i < LEN_2D; i++) {
                 aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
@@ -2283,6 +2374,7 @@ real_t s311(struct args_t * func_args)
     real_t sum;
     for (int nl = 0; nl < iterations*10; nl++) {
         sum = (real_t)0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i];
         }
@@ -2296,6 +2388,7 @@ real_t s311(struct args_t * func_args)
 // gcc 13 vectorized
 real_t test(real_t* A){
   real_t s = (real_t)0.0;
+  #pragma omp simd
   for (int i = 0; i < 4; i++)
     s += A[i];
   return s;
@@ -2343,6 +2436,7 @@ real_t s312(struct args_t * func_args)
     real_t prod;
     for (int nl = 0; nl < 10*iterations; nl++) {
         prod = (real_t)1.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             prod *= a[i];
         }
@@ -2368,6 +2462,7 @@ real_t s313(struct args_t * func_args)
     real_t dot;
     for (int nl = 0; nl < iterations*5; nl++) {
         dot = (real_t)0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             dot += a[i] * b[i];
         }
@@ -2393,6 +2488,7 @@ real_t s314(struct args_t * func_args)
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
         x = a[0];
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > x) {
                 x = a[i];
@@ -2417,6 +2513,7 @@ real_t s315(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
+    #pragma omp simd
     for (int i = 0; i < LEN_1D; i++)
         a[i] = (i * 7) % LEN_1D;
 
@@ -2425,6 +2522,7 @@ real_t s315(struct args_t * func_args)
     for (int nl = 0; nl < iterations; nl++) {
         x = a[0];
         index = 0;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; ++i) {
             if (a[i] > x) {
                 x = a[i];
@@ -2454,6 +2552,7 @@ real_t s316(struct args_t * func_args)
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
         x = a[0];
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; ++i) {
             if (a[i] < x) {
                 x = a[i];
@@ -2482,6 +2581,7 @@ real_t s317(struct args_t * func_args)
     real_t q;
     for (int nl = 0; nl < 5*iterations; nl++) {
         q = (real_t)1.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D/2; i++) {
             q *= (real_t).99;
         }
@@ -2513,6 +2613,7 @@ real_t s318(struct args_t * func_args)
         index = 0;
         max = ABS(a[0]);
         k += inc;
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i++) {
             if (ABS(a[k]) <= max) {
                 goto L5;
@@ -2545,6 +2646,7 @@ real_t s319(struct args_t * func_args)
     real_t sum;
     for (int nl = 0; nl < 2*iterations; nl++) {
         sum = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = c[i] + d[i];
             sum += a[i];
@@ -2576,6 +2678,7 @@ real_t s3110(struct args_t * func_args)
         max = aa[(0)][0];
         xindex = 0;
         yindex = 0;
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 if (aa[i][j] > max) {
@@ -2608,6 +2711,7 @@ real_t s13110(struct args_t * func_args)
         max = aa[(0)][0];
         xindex = 0;
         yindex = 0;
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 if (aa[i][j] > max) {
@@ -2640,6 +2744,7 @@ real_t s3111(struct args_t * func_args)
     real_t sum;
     for (int nl = 0; nl < iterations/2; nl++) {
         sum = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
                 sum += a[i];
@@ -2666,6 +2771,7 @@ real_t s3112(struct args_t * func_args)
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
         sum = (real_t)0.0;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i];
             b[i] = sum;
@@ -2692,6 +2798,7 @@ real_t s3113(struct args_t * func_args)
     real_t max;
     for (int nl = 0; nl < iterations*4; nl++) {
         max = ABS(a[0]);
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if ((ABS(a[i])) > max) {
                 max = ABS(a[i]);
@@ -2716,6 +2823,7 @@ real_t s321(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += a[i-1] * b[i];
         }
@@ -2738,6 +2846,7 @@ real_t s322(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 2; i < LEN_1D; i++) {
             a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
         }
@@ -2760,6 +2869,7 @@ real_t s323(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 1; i < LEN_1D; i++) {
             a[i] = b[i-1] + c[i] * d[i];
             b[i] = a[i] + c[i] * e[i];
@@ -2788,6 +2898,7 @@ real_t s331(struct args_t * func_args)
     real_t chksum;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] < (real_t)0.) {
                 j = i;
@@ -2851,6 +2962,7 @@ real_t s341(struct args_t * func_args)
     int j;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
                 j++;
@@ -2879,6 +2991,7 @@ real_t s342(struct args_t * func_args)
     int j = 0;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
                 j++;
@@ -2907,6 +3020,7 @@ real_t s343(struct args_t * func_args)
     int k;
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
         k = -1;
+        #pragma omp simd collapse(2)
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 if (bb[j][i] > (real_t)0.) {
@@ -2936,6 +3050,7 @@ real_t s351(struct args_t * func_args)
 
     real_t alpha = c[0];
     for (int nl = 0; nl < 8*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i += 5) {
             a[i] += alpha * b[i];
             a[i + 1] += alpha * b[i + 1];
@@ -2963,6 +3078,7 @@ real_t s1351(struct args_t * func_args)
         real_t* __restrict__ A = a;
         real_t* __restrict__ B = b;
         real_t* __restrict__ C = c;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             *A = *B+*C;
             A++;
@@ -2992,6 +3108,7 @@ real_t s352(struct args_t * func_args)
     real_t dot;
     for (int nl = 0; nl < 8*iterations; nl++) {
         dot = (real_t)0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i += 5) {
             dot = dot + a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2]
                 * b[i + 2] + a[i + 3] * b[i + 3] + a[i + 4] * b[i + 4];
@@ -3019,6 +3136,7 @@ real_t s353(struct args_t * func_args)
 
     real_t alpha = c[0];
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i += 5) {
             a[i] += alpha * b[ip[i]];
             a[i + 1] += alpha * b[ip[i + 1]];
@@ -3054,6 +3172,7 @@ real_t s421(struct args_t * func_args)
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         yy = xx;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D - 1; i++) {
             xx[i] = yy[i+1] + a[i];
         }
@@ -3077,6 +3196,7 @@ real_t s1421(struct args_t * func_args)
     xx = &b[LEN_1D/2];
 
     for (int nl = 0; nl < 8*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D/2; i++) {
             b[i] = xx[i] + a[i];
         }
@@ -3101,6 +3221,7 @@ real_t s422(struct args_t * func_args)
     xx = flat_2d_array + 4;
 
     for (int nl = 0; nl < 8*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             xx[i] = flat_2d_array[i + 8] + a[i];
         }
@@ -3126,6 +3247,7 @@ real_t s423(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D - 1; i++) {
             flat_2d_array[i+1] = xx[i] + a[i];
         }
@@ -3152,6 +3274,7 @@ real_t s424(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D - 1; i++) {
             xx[i+1] = flat_2d_array[i] + a[i];
         }
@@ -3178,6 +3301,7 @@ real_t s431(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations*10; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[i+k] + b[i];
         }
@@ -3200,6 +3324,7 @@ real_t s441(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
                 a[i] += b[i] * c[i];
@@ -3228,6 +3353,7 @@ real_t s442(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             switch (indx[i]) {
                 case 1:  goto L15;
@@ -3267,6 +3393,7 @@ real_t s443(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] <= (real_t)0.) {
                 goto L20;
@@ -3300,6 +3427,7 @@ real_t s451(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/5; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = sinf(b[i]) + cosf(c[i]);
         }
@@ -3321,6 +3449,7 @@ real_t s452(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + c[i] * (real_t) (i+1);
         }
@@ -3345,6 +3474,7 @@ real_t s453(struct args_t * func_args)
 
     for (int nl = 0; nl < iterations*2; nl++) {
         s = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             s += (real_t)2.;
             a[i] = s * b[i];
@@ -3376,6 +3506,7 @@ real_t s471(struct args_t * func_args){
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations/2; nl++) {
+        #pragma omp simd
         for (int i = 0; i < m; i++) {
             x[i] = b[i] + d[i] * d[i];
             s471s();
@@ -3400,6 +3531,7 @@ real_t s481(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
                 exit (0);
@@ -3453,6 +3585,7 @@ real_t s491(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[i] + c[i] * d[i];
         }
@@ -3480,6 +3613,7 @@ real_t s4112(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[ip[i]] * s;
         }
@@ -3507,6 +3641,7 @@ real_t s4113(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[ip[i]] + c[i];
         }
@@ -3537,6 +3672,7 @@ real_t s4114(struct args_t * func_args)
 
     int k;
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = n1-1; i < LEN_1D; i++) {
             k = ip[i];
             a[i] = b[i] + c[LEN_1D-k+1-2] * d[i];
@@ -3567,6 +3703,7 @@ real_t s4115(struct args_t * func_args)
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
         sum = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i] * b[ip[i]];
         }
@@ -3599,6 +3736,7 @@ real_t s4116(struct args_t * func_args)
     int off;
     for (int nl = 0; nl < 100*iterations; nl++) {
         sum = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_2D-1; i++) {
             off = inc + i;
             sum += a[off] * aa[j-1][ip[i]];
@@ -3622,6 +3760,7 @@ real_t s4117(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + c[i/2] * d[i];
         }
@@ -3649,6 +3788,7 @@ real_t s4121(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += f(b[i],c[i]);
         }
@@ -3672,6 +3812,7 @@ real_t va(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations*10; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i];
         }
@@ -3699,6 +3840,7 @@ real_t vag(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[ip[i]];
         }
@@ -3725,6 +3867,7 @@ real_t vas(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[i];
         }
@@ -3747,6 +3890,7 @@ real_t vif(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
                 a[i] = b[i];
@@ -3771,6 +3915,7 @@ real_t vpv(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations*10; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i];
         }
@@ -3793,6 +3938,7 @@ real_t vtv(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations*10; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] *= b[i];
         }
@@ -3816,6 +3962,7 @@ real_t vpvtv(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
         }
@@ -3842,6 +3989,7 @@ real_t vpvts(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * s;
         }
@@ -3864,6 +4012,7 @@ real_t vpvpv(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] + c[i];
         }
@@ -3887,6 +4036,7 @@ real_t vtvtv(struct args_t * func_args)
     gettimeofday(&func_args->t1, NULL);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[i] * b[i] * c[i];
         }
@@ -3912,6 +4062,7 @@ real_t vsumr(struct args_t * func_args)
     real_t sum;
     for (int nl = 0; nl < iterations*10; nl++) {
         sum = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i];
         }
@@ -3937,6 +4088,7 @@ real_t vdotr(struct args_t * func_args)
     real_t dot;
     for (int nl = 0; nl < iterations*10; nl++) {
         dot = 0.;
+        #pragma omp simd
         for (int i = 0; i < LEN_1D; i++) {
             dot += a[i] * b[i];
         }
@@ -3962,6 +4114,7 @@ real_t vbor(struct args_t * func_args)
 
     real_t a1, b1, c1, d1, e1, f1;
     for (int nl = 0; nl < iterations*10; nl++) {
+        #pragma omp simd
         for (int i = 0; i < LEN_2D; i++) {
             a1 = a[i];
             b1 = b[i];
