@@ -21,7 +21,8 @@ benchmarks = {
     "pathfinder": "2048 256 output.txt",
     "particlefilter": "-x 128 -y 128 -z 16 -np 4096",
     "streamcluster": "10 20 128 8192 8192 1000 none output.txt 1",
-    "tsvc-old": ""    
+    "tsvc-old": "",
+    "nw": "1024 1 1"  
 }
 
 
@@ -38,10 +39,15 @@ for file in os.listdir(exe_folder):
         exe_args_split = benchmarks[file].split(" ")
         # build the command to execute with all cmd line parameters
         command=[file_path]
+
         for arg in exe_args_split:
             print(arg)
             command.append(arg)
+        if  "" == benchmarks[file] :
+            command=[file_path]    
+        print(command)
         # save the output in the log file
         with open(log_file, 'a+') as log:
             # execute program
             result = subprocess.run(command, stdout=log)
+            print(result)
