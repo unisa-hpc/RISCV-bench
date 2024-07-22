@@ -38,7 +38,9 @@ def process_files(directory):
     for version_dir in os.listdir(directory):
         for bench_dir in os.listdir(f'{directory}/{version_dir}/'):
             for filename in os.listdir(f'{directory}/{version_dir}/{bench_dir}'):
-                if filename.endswith('.log'):  # Assuming files have a .txt extension
+                if "tsvc" in filename:
+                    continue
+                if filename.endswith('.log'):  # Assuming files have a .log extension
                     filepath = os.path.join(f'{directory}/{version_dir}/{bench_dir}', filename)
                     bench_name = bench_dir
                     run_number = parse_filename(filename)
