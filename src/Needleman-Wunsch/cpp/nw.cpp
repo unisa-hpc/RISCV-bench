@@ -6,7 +6,9 @@
 #include <math.h>
 // #include <sys/time.h>
 #include <timer.hpp>
+#ifdef ENABLE_OPENMP
 #include <omp.h>
+#endif
 #include <iostream>
 #define OPENMP
 //#define NUM_THREAD 4
