@@ -26,10 +26,12 @@ results = []
 # The directory folder contains a folder for each version (openmp, no_vect, auto_vect)
 for version_dir in os.listdir(directory):
     data_dict = {}
-    for filename in os.listdir(f'{directory}/{version_dir}'):
-        if filename.endswith('.log'):
-            filepath = os.path.join(f'{directory}/{version_dir}', filename)
-            process_file(filepath)
+    for bench in os.listdir(f'{directory}/{version_dir}'):
+        if "tsvc" in bench:
+            for filename in os.listdir(f'{directory}/{version_dir}/{bench}'):
+                filepath = os.path.join(f'{directory}/{version_dir}/{bench}', filename)            
+                if filename.endswith('.log'):
+                    process_file(filepath)
 
     # Calculate mean and median for each loop
     for loop, values in data_dict.items():

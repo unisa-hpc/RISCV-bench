@@ -28,6 +28,10 @@ def extract_version(version_name):
         return 'single-thread'
     elif 'sycl' in version_name:
         return 'SYCL-OpenMP'
+    elif 'auto-vec' in version_name:
+        return 'auto-vec'
+    elif 'openmp-simd' in version_name:
+        return 'omp-simd'
     else:
         return 'Unknown'
 
@@ -46,6 +50,8 @@ def process_files(directory):
                     run_number = parse_filename(filename)
                     # print(f'{bench_name}, {run_number}, {version_dir}')
                     if bench_name:
+                        if "nw" in bench_name:
+                            bench_name = "needleman-wun"
                         version = extract_version(version_dir)
                         run_time = parse_file(filepath)
                         if run_time is not None:
@@ -71,7 +77,7 @@ def write_to_csv(stats, output_file):
     """Write the statistics to a CSV file."""
     with open(output_file, 'w', newline='') as csvfile:
         csvwriter = csv.writer(csvfile)
-        csvwriter.writerow(['bench_name', 'version', 'mean-time', 'median-time'])
+        csvwriter.writerow(['bench-name', 'version', 'mean-time', 'median-time'])
         csvwriter.writerows(stats)
 
 def main(directory, output_file):
