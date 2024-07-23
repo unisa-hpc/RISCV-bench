@@ -33,9 +33,6 @@ fi
 if [ "$is_omp_enable" -eq 1 ]; then
   openmp_flag="-fopenmp"
   arch="-march=rv64gc"
-else
-  openmp_flag=""
-  arch="-march=rv64gc"
 fi
 
 
