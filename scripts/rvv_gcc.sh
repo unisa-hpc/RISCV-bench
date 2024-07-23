@@ -7,8 +7,8 @@ fi
 
 # Store the argument in a variable
 is_auto_vect=$1
-is_single_core=$2
-is_multi_core=$3
+is_omp_simd_enable=$2
+is_omp_enable=$3
 cxx_compiler=$4
 install_dir=$5
 # Initialize the variable to hold the flag
@@ -26,14 +26,18 @@ else
   exit
 fi
 openmp_flag=""
-if [ "$is_single_core" -eq 1 ]; then
-  openmp_flag="-fopenmp"
+if [ "$is_omp_simd_enable" -eq 1 ]; then
+  openmp_flag="-fopenmp-simd"
   arch="-march=rv64gcv0p7"
 fi
-if [ "$is_multi_core" -eq 1 ]; then
+if [ "$is_omp_enable" -eq 1 ]; then
   openmp_flag="-fopenmp"
   arch="-march=rv64gc"
+else
+  openmp_flag=""
+  arch="-march=rv64gc"
 fi
+
 
 
 
@@ -44,8 +48,8 @@ cmake \
  -DCMAKE_CXX_FLAGS="-O3 ${auto_vect_flag} ${openmp_flag} ${arch} --save-temps -static" \
  -DCMAKE_CXX_FLAGS_RELEASE="-O3 ${auto_vect_flag} ${openmp_flag} ${arch} --save-temps -static" \
  -DENABLE_RISCV_BENCH=OFF \
- -DSINGLE_CORE=${is_single_core} \
- -DMULTI_CORE=${is_multi_core} \
+ -DSINGLE_CORE=${is_omp_simd_enable} \
+ -DMULTI_CORE=${is_omp_enable} \
  -DENABLE_FAST_EXP=0 \
  -DCMAKE_BUILD_TYPE="Release" \
  -DCMAKE_INSTALL_PREFIX=${install_dir} \
