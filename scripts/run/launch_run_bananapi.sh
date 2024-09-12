@@ -14,4 +14,4 @@ num_runs=$5
 #python3 run_bananapi_bench.py "$exe_folder" "$src_folder" "$out_folder" "$size_benchmarks" "$num_runs"
 
 
-python3 scripts/run/run_riscv_bench.py ${exe_folder}/bin/benchmarks/ ${src_folder}  ${out_folder} ${size_benchmarks} ${num_runs}
+python3 scripts/run/run_bananapi_bench.py ${exe_folder}/bin/benchmarks/ ${src_folder}  ${out_folder} ${size_benchmarks} ${num_runs}
