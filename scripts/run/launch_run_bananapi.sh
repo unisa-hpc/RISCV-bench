@@ -11,12 +11,4 @@ out_folder=$3
 size_benchmarks=$4
 num_runs=$5
 
-
-for subfolder in $(ls -d ${exe_folder}/*/); do
- 
-  subfolder_name=$(basename ${subfolder})
-  
-  echo "Running benchmarks in subfolder: ${subfolder_name}"
-
-  python3 scripts/run/run_bananapi_bench.py "${subfolder}" "${src_folder}" "${out_folder}/${subfolder_name}" "${size_benchmarks}" "${num_runs}"
-done
+python3 run_bananapi_bench.py "$exe_folder" "$src_folder" "$out_folder" "$size_benchmarks" "$num_runs"
