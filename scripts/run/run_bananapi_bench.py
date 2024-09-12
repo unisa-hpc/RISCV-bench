@@ -72,38 +72,46 @@ benchmarks = {
     }
 }[size_benchmarks]
 
-# Iterate over executables in the folder
-for file in os.listdir(exe_folder):
-    file_path = os.path.join(exe_folder, file)
-    benchmark_name = os.path.basename(file)
-
-    # Skip benchmarks not in the list
-    if benchmark_name not in benchmarks:
-        print(f"Skipping {benchmark_name} as it is not in the benchmarks list.")
+# Iterate over each subfolder in the output directory
+for subfolder in os.listdir(out_folder):
+    subfolder_path = os.path.join(out_folder, subfolder)
+    
+    # Skip if it is not a directory
+    if not os.path.isdir(subfolder_path):
         continue
+    
+    # Iterate over executables in each subfolder
+    for file in os.listdir(os.path.join(exe_folder, subfolder)):
+        file_path = os.path.join(exe_folder, subfolder, file)
+        benchmark_name = os.path.basename(file)
 
-    print(f'********** Executing benchmark {benchmark_name} with {size_name} size **********\n')
+        # Skip benchmarks not in the list
+        if benchmark_name not in benchmarks:
+            print(f"Skipping {benchmark_name} as it is not in the benchmarks list.")
+            continue
 
-    for run in range(num_runs):
-        log_file = os.path.join(out_folder, benchmark_name, f'{benchmark_name}_run{run}.log')
-        os.makedirs(os.path.dirname(log_file), exist_ok=True)
+        print(f'********** Executing benchmark {benchmark_name} in {subfolder} with {size_name} size **********\n')
 
-        # Prepare command to execute
-        exe_args = benchmarks[benchmark_name].split()
-        command = [file_path] + exe_args
+        for run in range(num_runs):
+            log_file = os.path.join(subfolder_path, f'{benchmark_name}_run{run}.log')
+            os.makedirs(os.path.dirname(log_file), exist_ok=True)
 
-        print(f"Running command: {' '.join(command)}")
+            # Prepare command to execute
+            exe_args = benchmarks[benchmark_name].split()
+            command = [file_path] + exe_args
 
-        with open(log_file, 'a+') as log:
-            try:
-                result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
-                print(f"Finished benchmark {benchmark_name}, run {run}")
-            except subprocess.CalledProcessError as e:
-                print(f"Error running benchmark {benchmark_name}, run {run}: {e}")
-                print(f"Check log file: {log_file}")
-                result = e
+            print(f"Running command: {' '.join(command)}")
 
-        if result.returncode != 0:
-            print(f"Command failed with return code {result.returncode}")
-        else:
-            print(f"Command completed successfully with return code {result.returncode}")
+            with open(log_file, 'a+') as log:
+                try:
+                    result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
+                    print(f"Finished benchmark {benchmark_name}, run {run}")
+                except subprocess.CalledProcessError as e:
+                    print(f"Error running benchmark {benchmark_name}, run {run}: {e}")
+                    print(f"Check log file: {log_file}")
+                    result = e
+
+            if result.returncode != 0:
+                print(f"Command failed with return code {result.returncode}")
+            else:
+                print(f"Command completed successfully with return code {result.returncode}")
