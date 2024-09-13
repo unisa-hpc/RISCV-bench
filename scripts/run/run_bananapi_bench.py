@@ -68,7 +68,7 @@ benchmarks = {
         "particlefilter": "-x 128 -y 128 -z 24 -np 8192",
         "streamcluster": "10 20 128 8192 8192 1000 none output.txt 1",
         "tsvc-old": "",
-        "nw": "2048 10 1"
+        "nw": "10240 10 1"
     }
 }[size_benchmarks]
 
