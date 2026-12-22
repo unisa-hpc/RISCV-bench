@@ -1,178 +1,123 @@
 # RISCV-bench
 
+Benchmarks to measure compiler autovectorization on RISC-V boards with the
+vector extension (RVV 0.7 and RVV 1.0).
 
-**RISC-V Benchmark Suite**
-</br> This repository contains a set of benchmarks for RISC-V and RVV. 
-</br> The benchmarks are written in C/C++ and are compiled using gcc/g++. 
-</br> *The benchmarks can be compiled using the following command line arguments.*
+| Folder | Content |
+|---|---|
+| `src/TSVC` | TSVC-2, a loop suite for vectorizing compilers |
+| `src/` | Applications: axpy, blackscholes, jacobi-2d, particlefilter, pathfinder, streamcluster, Needleman-Wunsch (`nw`) |
+| `intrinsics-rvv` | Small kernels written with RVV intrinsics (with and without fractional LMUL) |
+| `scripts` | Build, run, parse and plot scripts |
 
-- `gcc-8.4.0`
-    - Specifies the GCC compiler version 8.4.0 
+Each benchmark is built in three versions:
 
-- `-march=<arch>`  
-    - Sets the RISC-V target architecture for the compilation.
-    - Replace `<arch>` with the specific architecture and vector version (e.g., `rv64imafdcv0p7`).
+- `single-thread`: no vectorization (baseline)
+- `auto-vec`: the compiler vectorizes the loops
+- `openmp-simd`: loops marked with `#pragma omp simd`
 
-- `-O3 -ftree-vectorize`  
-    - Enables auto vectorization. 
+## Requirements
 
-- `-O3 -fno-tree-vectorize`  
-    - Disables auto vectorization.
+- CMake 3.5+
+- A RISC-V C++ compiler: GCC, LLVM 16+ or EPI LLVM
+- Python 3 with `pandas numpy scipy matplotlib seaborn`
 
-- `-fopt-info-vec`  
-    - Outputs detailed vectorization optimization information, helpful for analyzing how the compiler optimizes loops.
+## Quick start
 
-- `-O2 -fopenmp`  
-    - Enables OpenMP
+Example with GCC on a Banana Pi (RVV 1.0).
 
-- `-c -S` 
-    - `-c`: Compiles and assembles the source file but does not link it.
-    - `-S`: Stops the process after the compilation stage, producing an assembly code output instead of a binary.
-
-- `-o <output_file>` 
-    - Specifies the name of the output file.
-    - Replace `output_file` with your desired output file name (e.g., `main.exe`).
-
-
-
-## Some useful commands to compile manually 
-
-**Using Auto Vectorization** 
-
-- Generates binary with info flag (-fopt-info-vec)
-```
-$ gcc-8.4.0 -march=<arch> <source.c> -O3 -ftree-vectorize -fopt-info-vec -o <output_file.exe>
-
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -ftree-vectorize -fopt-info-vec -o main.exe
-```
-
-- Generates assembly with info flag (-fopt-info-vec)
-```
-$ gcc-8.4.0 -march=<arch> <source.c> -O3 -ftree-vectorize -fopt-info-vec -c -S -o <output_file.asm>
-
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -ftree-vectorize -fopt-info-vec -c -S -o main.exe
-```
-
-**No Auto Vectorization** 
-
-- Generates binary with info flag (-fopt-info-vec)
-```
-$ gcc-8.4.0 -march=<arch> <source.c> -O3 -ftree-vectorize -fopt-info-vec -o <output_file.exe>
-
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -fno-tree-vectorize -fopt-info-vec -o main.exe
-```
-
-- Generates assembly with info flag (-fopt-info-vec)
-```
-$ gcc-8.4.0 -march=<arch> <source.c> -O3 -fno-tree-vectorize -fopt-info-vec -c -S -o <output_file.asm>
-
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O3 -fno-tree-vectorize -fopt-info-vec -c -S -o main.asm
-```
-
-**Using Pragma openMP**
-
-Using this pragma before loops in the code\
-#pragma omp simd\
-#pragma omp simd aligned(a,b,....:32)
-
-- Generates binary
-```
-$ gcc-8.4.0 -march=<arch> "C File".c -O2 -fopenmp -o <output_file.exe>
-
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O2 -fopenmp -o main.exe
-```
-
-- Generates assembly
-```
-$ gcc-8.4.0 -march=<arch> "C File".c -O2 -fopenmp -c -S -o <output_file.asm>
-
-$ gcc-8.4.0 -march=rv64imafdcv0p7 main.c -O2 -fopenmp -c -S -o main.asm
-```
-## Using Cmake File 
-
-If you want to compile the benchmarks using the CMake file, you can use the following commands.
-
-Clone RISCV-bench repository
-
-``` $ clone https://github.com/unisa-hpc/RISCV-bench/ ```
-
-Navigate into repo and create a build directory
-
-``` 
-$ cd RISCV-bench
-$ mkdir build && cd build 
-```
-
-Example cross compiling with CMake for RISCV architecture by using g++ compiler
+**1. Build** (on your PC, from the `build` folder):
 
 ```
-cmake -DCMAKE_CXX_COMPILER=riscv64-unknown-linux-gnu-g++ 
--DCMAKE_CXX_FLAGS="-march=rv64imafdcv0p7 -O3 -ftree-vectorize -static" 
--DRISCV_BENCH=ON
--DMULTI_CORE=OFF
--DSINGLE_CORE=ON ..
+git clone --recursive https://github.com/unisa-hpc/RISCV-bench.git
+cd RISCV-bench && mkdir build && cd build
+../scripts/launch_compile_rvv_gcc_bananapi.sh <path_to_g++> <install_dir> <path_to_RISCV-bench>
 ```
 
+This builds all versions into `<install_dir>/single-thread`,
+`<install_dir>/auto-vec`, `<install_dir>/openmp-simd` and `<install_dir>/openMP`.
 
+**2. Copy to the board:**
 
-
-## Running applications
-
-There are provided 5 different simulation sizes (arguments to run the application). 
-</br> When you are executing an application, you must write the following arguments to run a predefined simsize.
-
-#### simtiny 
 ```
-blackscholes_args   = "1 input/in_512.input output_prices.txt"
-canneal_args        = "1 100 300 input/100.nets 8"
-streamcluster_args  = "3 10 128 128 128 10 none output.txt 1"
-swaptions_args      = "-ns 8 -sm 512 -nt 1"
-particlefilter_args = "-x 128 -y 128 -z 2 -np 256"
-pathfinder_args     = "32 32 output.txt"
-axpy_args           = "256"
-lavaMD_args         = "-cores 1 -boxes1d 1 -outputFile result.txt"
-somier_args         = "2 64"
-jacobi_2d_args      = "256 1 output.txt"
+scripts/send_exe.sh <board_ip> <install_dir> <user> <folder_on_board>
 ```
 
-#### simsmall 
-```
-blackscholes_args   = "1 input/in_4K.input output_prices.txt"
-canneal_args        = "1 10000 2000 input/100000.nets 32"
-streamcluster_args  = "10 20 128 4096 4096 1000 none output.txt 1"
-swaptions_args      = "-ns 8 -sm 4096 -nt 1"
-particlefilter_args = "-x 128 -y 128 -z 8 -np 1024"
-pathfinder_args     = "1024 128 output.txt"
-axpy_args           = "512"
-lavaMD_args         = "-cores 1 -boxes1d 4 -outputFile result.txt"
-somier_args         = "4 64"
-jacobi_2d_args      = "128 10 output.txt"
-```  
+**3. Run** (on the board, from the `RISCV-bench` folder). Size is `t`, `s`, `m` or `l`:
 
-#### simmedium
 ```
-blackscholes_args   = "1 input/in_16K.input prices.txt"
-canneal_args        = "1 15000 2000 input/200000.nets 64"
-streamcluster_args  = "10 20 128 8192 8192 1000 none output.txt 1"
-swaptions_args      = "-ns 32 -sm 8192 -nt 1"
-particlefilter_args = "-x 128 -y 128 -z 16 -np 4096"
-pathfinder_args     = "2048 256 output.txt"
-axpy_args           = "1024"
-lavaMD_args         = "-cores 1 -boxes1d 6 -outputFile result.txt"
-somier_args         = "2 128"
-jacobi_2d_args      = "256 100 output.txt"
-```  
+scripts/run/launch_run_bananapi.sh <install_dir>/auto-vec src <results_dir> <size> <num_runs>
+```
 
-#### simlarge
+**4. Collect the results:**
+
 ```
-blackscholes_args   = "1 input/in_64K.input prices.txt"
-canneal_args        = "1 15000 2000 input/400000.nets 128"
-streamcluster_args  = "10 20 128 8192 8192 1000 none output.txt 1"
-swaptions_args      = "-ns 64 -sm 16384 -nt 1"
-particlefilter_args = "-x 128 -y 128 -z 24 -np 8192"
-pathfinder_args     = "2048 1024 output.txt"
-axpy_args           = "2048"
-lavaMD_args         = "-cores 1 -boxes1d 10 -outputFile result.txt"
-somier_args         = "4 128"
-jacobi_2d_args      = "256 2000 output.txt"
+python3 scripts/parse/parse_log.py <results_dir> <output_dir>
 ```
+
+This writes `<output_dir>/benchmark_results.csv`.
+
+## Build scripts
+
+Run them from the `build` folder. Run any script without arguments to see its usage.
+
+| Compiler | Target | Script |
+|---|---|---|
+| GCC | RVV 1.0 (Banana Pi) | `launch_compile_rvv_gcc_bananapi.sh <g++> <install_dir> <repo_dir>` |
+| GCC | RVV 0.7 | `launch_compile_rvv_gcc.sh <g++> <install_dir> <repo_dir>` |
+| LLVM 16+ | RVV 1.0 | `launch_compile_llvm16.sh <clang++> <install_dir> <repo_dir>` |
+| EPI LLVM | RVV 0.7 or 1.0 | `launch_compile_llvm_epi.sh <0.7\|1.0> <clang++> <install_dir> <repo_dir>` |
+| AdaptiveCpp | SYCL | `build_acpp.sh <0\|1> <acpp> <install_dir>`, then `make install -j` |
+
+To build only one version, use the matching single script (`rvv_gcc_bananapi.sh`,
+`rvv_gcc.sh`, `rvv1_llvm.sh`, `llvm_epi.sh`) and then `make install -j`.
+The GCC scripts take `<autovec 0|1> <omp_simd 0|1> <omp_parallel 0|1> <g++> <install_dir>`:
+
+```
+../scripts/rvv_gcc_bananapi.sh 1 0 0 <g++> <install_dir>/auto-vec
+make install -j
+```
+
+## Run scripts
+
+Run them on the board, from the `RISCV-bench` folder.
+
+| Board | Script |
+|---|---|
+| Banana Pi (RVV 1.0) | `scripts/run/launch_run_bananapi.sh <exe_dir> src <results_dir> <t\|s\|m\|l> <num_runs>` |
+| Other RISC-V boards | `scripts/run/launch_run_riscv.sh <exe_dir> src <results_dir> <num_runs>` (medium size) |
+
+`<exe_dir>` is one version folder, for example `<install_dir>/auto-vec`.
+Logs are saved as `<results_dir>/<benchmark>/<benchmark>_run<N>.log`.
+The input arguments of each size are in `scripts/run/run_bananapi_bench.py`.
+
+## Parse and plot
+
+| Script | Input | Output |
+|---|---|---|
+| `parse/parse_log.py` | results folder | CSV of the application times |
+| `parse/parse_tsvc.py` | TSVC results folder | CSV of the time of each loop |
+| `plot/bench_plot.py` | CSV | `real_bench.pdf` |
+| `plot/multicore.py` | CSV | `riscv_multicore.pdf` |
+| `plot/tsvc_plot.py` | CSV | TSVC plot |
+| `plot/benchmark_speedup_script.py` | results folder | speedup CSV and plot |
+| `plot/tsvc_analysis_script.py` | `base_path` set in the file | TSVC speedups and geometric means per compiler |
+
+## Other parts
+
+- **RVV intrinsics**: not part of the CMake build. Compile one file directly, for example
+  `riscv64-unknown-linux-gnu-g++ -O3 -march=rv64gcv1p0 intrinsics-rvv/frac_lmul.cpp -o frac_lmul`
+- **TSVC alone**: use the Makefiles in `src/TSVC` (see `src/TSVC/README.md`).
+
+## Notes
+
+- The LLVM scripts (`rvv1_llvm.sh`, `launch_compile_llvm16.sh`) use the toolchain
+  path `/software-local/riscv-gcc-13/`. Change it to your own path.
+- `<repo_dir>` is the path of `RISCV-bench`. The build scripts clean
+  `<repo_dir>/build/` between versions.
+
+## Citation
+
+L. Carpentieri, M. Vazir Panah, B. Cosenza.
+*A Performance Analysis of Autovectorization on RVV RISC-V Boards.*
+IEEE PDP 2025. https://ieeexplore.ieee.org/document/10974828
