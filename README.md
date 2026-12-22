@@ -16,6 +16,13 @@ Each benchmark is built in three versions:
 - `auto-vec`: the compiler vectorizes the loops
 - `openmp-simd`: loops marked with `#pragma omp simd`
 
+## Boards
+
+| Board | CPU | Cores | ISA | Vector width | Memory |
+|---|---|---|---|---|---|
+| Banana Pi BPI-F3 | SpacemiT K1 (X60) | 8, 64-bit | RV64GCVB, RVV 1.0 | 256 bits | 4 GB LPDDR4 |
+| Allwinner D1 (Nezha) | XuanTie C906, 1.0 GHz | 1, 64-bit | RV64GCV, RVV 0.7 | 128 bits | 1 GB DDR3 |
+
 ## Requirements
 
 - CMake 3.5+
@@ -24,7 +31,7 @@ Each benchmark is built in three versions:
 
 ## Quick start
 
-Example with GCC on a Banana Pi (RVV 1.0).
+Example with GCC on the Banana Pi BPI-F3 (RVV 1.0).
 
 **1. Build** (on your PC, from the `build` folder):
 
@@ -63,8 +70,8 @@ Run them from the `build` folder. Run any script without arguments to see its us
 
 | Compiler | Target | Script |
 |---|---|---|
-| GCC | RVV 1.0 (Banana Pi) | `launch_compile_rvv_gcc_bananapi.sh <g++> <install_dir> <repo_dir>` |
-| GCC | RVV 0.7 | `launch_compile_rvv_gcc.sh <g++> <install_dir> <repo_dir>` |
+| GCC | RVV 1.0 (Banana Pi BPI-F3) | `launch_compile_rvv_gcc_bananapi.sh <g++> <install_dir> <repo_dir>` |
+| GCC | RVV 0.7 (Allwinner D1) | `launch_compile_rvv_gcc.sh <g++> <install_dir> <repo_dir>` |
 | LLVM 16+ | RVV 1.0 | `launch_compile_llvm16.sh <clang++> <install_dir> <repo_dir>` |
 | EPI LLVM | RVV 0.7 or 1.0 | `launch_compile_llvm_epi.sh <0.7\|1.0> <clang++> <install_dir> <repo_dir>` |
 | AdaptiveCpp | SYCL | `build_acpp.sh <0\|1> <acpp> <install_dir>`, then `make install -j` |
@@ -84,8 +91,8 @@ Run them on the board, from the `RISCV-bench` folder.
 
 | Board | Script |
 |---|---|
-| Banana Pi (RVV 1.0) | `scripts/run/launch_run_bananapi.sh <exe_dir> src <results_dir> <t\|s\|m\|l> <num_runs>` |
-| Other RISC-V boards | `scripts/run/launch_run_riscv.sh <exe_dir> src <results_dir> <num_runs>` (medium size) |
+| Banana Pi BPI-F3 (RVV 1.0) | `scripts/run/launch_run_bananapi.sh <exe_dir> src <results_dir> <t\|s\|m\|l> <num_runs>` |
+| Allwinner D1 (RVV 0.7) | `scripts/run/launch_run_riscv.sh <exe_dir> src <results_dir> <num_runs>` (medium size) |
 
 `<exe_dir>` is one version folder, for example `<install_dir>/auto-vec`.
 Logs are saved as `<results_dir>/<benchmark>/<benchmark>_run<N>.log`.
