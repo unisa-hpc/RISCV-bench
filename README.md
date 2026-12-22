@@ -19,7 +19,7 @@ Each benchmark is built in three versions:
 ## Requirements
 
 - CMake 3.5+
-- A RISC-V C++ compiler: GCC, LLVM 16+ or EPI LLVM
+- A RISC-V C++ compiler: GCC or LLVM 16+
 - Python 3 with `pandas numpy scipy matplotlib seaborn`
 
 ## Quick start
