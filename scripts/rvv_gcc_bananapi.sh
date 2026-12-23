@@ -42,8 +42,8 @@ fi
 # 1 to generate vector instruction
 cmake \
  -DCMAKE_CXX_COMPILER="${cxx_compiler}" \
- -DCMAKE_CXX_FLAGS="-O3 ${auto_vect_flag} ${openmp_flag} ${arch} --save-temps " \
- -DCMAKE_CXX_FLAGS_RELEASE="-O3 ${auto_vect_flag} ${openmp_flag} ${arch} --save-temps" \
+ -DCMAKE_CXX_FLAGS="-O3 ${auto_vect_flag} ${openmp_flag} ${arch} --save-temps ${EXTRA_CXX_FLAGS}" \
+ -DCMAKE_CXX_FLAGS_RELEASE="-O3 ${auto_vect_flag} ${openmp_flag} ${arch} --save-temps ${EXTRA_CXX_FLAGS}" \
  -DENABLE_RISCV_BENCH=OFF \
  -DSINGLE_CORE=${is_omp_simd_enable} \
  -DMULTI_CORE=${is_omp_enable} \

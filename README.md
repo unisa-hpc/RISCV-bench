@@ -108,6 +108,34 @@ scripts/run/launch_run_riscv.sh <exe_dir> src <results_dir> <num_runs>
 
 Logs are saved as `<results_dir>/<benchmark>/<benchmark>_run<N>.log`. The input arguments of each size are in `scripts/run/run_bananapi_bench.py`.
 
+## Simulation with gem5
+
+`scripts/gem5/bpi_f3.py` models one cluster of the Banana Pi BPI-F3 in gem5 (SE mode):
+
+| Parameter | Value |
+|---|---|
+| CPU | 1 core, 1.6 GHz, TimingSimpleCPU |
+| Vector | RVV 1.0, VLEN 256, ELEN 64 |
+| Caches | 32 KiB L1I + 32 KiB L1D, 512 KiB shared L2 |
+| Memory | 4 GiB DDR4 |
+
+The values are constants at the top of the file, so you can change them.
+
+**1. Build** static RVV 1.0 binaries (gem5 SE mode needs static binaries):
+
+```
+cd build
+EXTRA_CXX_FLAGS=-static ../scripts/launch_compile_rvv_gcc_bananapi.sh <g++> <install_dir> <repo_dir>
+```
+
+**2. Run** from the `RISCV-bench` folder:
+
+```
+scripts/run/launch_run_gem5.sh <install_dir>/auto-vec src <results_dir> <path_to_gem5.opt> <size>
+```
+
+Each benchmark runs once, because gem5 is deterministic. The results are in `<results_dir>/<benchmark>/`: the program output in `<benchmark>.log` and the gem5 statistics in `stats.txt`.
+
 ## Parse and plot
 
 | Script | Input | Output |
